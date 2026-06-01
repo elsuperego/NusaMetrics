@@ -51,7 +51,7 @@ class Validator {
     ];
 
     private static array $ROLE_FACTORS = [
-        'owner'=>['INS','OPS','ECT'],
+        'owner'=>['INS','ECT','OPS'],
         'employee'=>['OV','LDI','WEQ'],
     ];
 
