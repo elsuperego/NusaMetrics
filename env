@@ -1,5 +1,5 @@
 # ================================================================
-# NexaUMKM — Environment Configuration
+# StatUMKM — Environment Configuration
 # ================================================================
 # Salin file ini dan isi nilainya sesuai environment kamu.
 # JANGAN commit file .env yang sudah berisi nilai asli ke Git!

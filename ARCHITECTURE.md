@@ -1,8 +1,8 @@
-# ARCHITECTURE.md — NexaUMKM
+# ARCHITECTURE.md — StatUMKM
 
 ## Gambaran Umum
 
-**NexaUMKM** adalah platform analitik kesehatan organisasi untuk UMKM berbasis web. Aplikasi ini memungkinkan pemilik UMKM dan pegawainya mengisi formulir penilaian **6 faktor kesehatan organisasi** (OH-Index), lalu menampilkan skor, dashboard, dan perbandingan antar UMKM secara real-time.
+**StatUMKM** adalah platform analitik kesehatan organisasi untuk UMKM berbasis web. Aplikasi ini memungkinkan pemilik UMKM dan pegawainya mengisi formulir penilaian **6 faktor kesehatan organisasi** (OH-Index), lalu menampilkan skor, dashboard, dan perbandingan antar UMKM secara real-time.
 
 Platform ini di-hosting di **InfinityFree** dengan arsitektur monolitik sederhana: satu halaman PHP sebagai frontend SPA, dan satu file PHP sebagai REST API backend.
 

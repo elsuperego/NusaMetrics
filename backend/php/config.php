@@ -8,7 +8,7 @@ define('DB_CHARSET', 'utf8mb4');
 define('APP_ENV',    getenv('APP_ENV')    ?: 'development');
 define('APP_DEBUG',  APP_ENV === 'development');
 define('CORS_ORIGIN', getenv('CORS_ORIGIN') ?: '*');
-define('JWT_SECRET', getenv('JWT_SECRET')   ?: 'NexaUMKM_JWT_Secret_Key_2026_XYZ');
+define('JWT_SECRET', getenv('JWT_SECRET')   ?: 'StatUMKM_JWT_Secret_Key_2026_XYZ');
 define('JWT_EXPIRE', 60 * 60 * 8);
 define('PAGE_LIMIT_DEFAULT', 15);
 define('PAGE_LIMIT_MAX',    100);

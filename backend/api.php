@@ -1,6 +1,6 @@
 <?php
 /**
- * NexaUMKM — REST API (single-file router)
+ * StatUMKM — REST API (single-file router)
  *
  * Letakkan file ini di root backend, contoh:
  *   /htdocs/nexaumkm/backend/api.php
@@ -12,6 +12,7 @@
  *   GET    /api.php?action=submissions       — daftar submission saya   [token required]
  *   GET    /api.php?action=dashboard         — agregat dashboard         [token required]
  *   GET    /api.php?action=umkm_list         — tabel UMKM + skor         [token required]
+ *   GET    /api.php?action=umkm_owners       — daftar owner terdaftar     [public]
  *   GET    /api.php?action=factor_averages   — rata-rata 6 faktor        [token required]
  */
 
@@ -27,6 +28,7 @@ header('Access-Control-Allow-Headers: Content-Type, Authorization');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 // ── Helpers ───────────────────────────────────────────────────
+/** @return never */
 function respond(bool $success, $data = null, string $message = '', int $code = 200): void {
     http_response_code($code);
     echo json_encode(['success'=>$success, 'message'=>$message, 'data'=>$data], JSON_UNESCAPED_UNICODE);
@@ -35,7 +37,59 @@ function respond(bool $success, $data = null, string $message = '', int $code = 
 
 function bodyJson(): array {
     $raw = file_get_contents('php://input');
-    return $raw ? (json_decode($raw, true) ?? []) : [];
+    $data = $raw ? json_decode($raw, true) : [];
+    if (!is_array($data)) respond(false, null, 'Body JSON tidak valid.', 400);
+    return $data;
+}
+
+function integerParam($value, int $min, int $max): int {
+    if ((!is_int($value) && !is_string($value)) ||
+        !preg_match('/^\d+$/D', (string)$value) ||
+        filter_var($value, FILTER_VALIDATE_INT) === false ||
+        (int)$value < $min || (int)$value > $max) {
+        respond(false, null, 'Parameter bilangan bulat di luar rentang.', 400);
+    }
+    return (int)$value;
+}
+
+function userProfile(int $id): array {
+    $user = DB::fetchOne(
+        'SELECT id AS user_id, umkm_name, email, role, lokasi, sektor, omzet, is_active, owner_id
+         FROM users WHERE id = ?', [$id]
+    );
+    if (!$user) respond(false, null, 'Pengguna tidak ditemukan.', 401);
+    if (!$user['is_active']) respond(false, null, 'Akun tidak aktif.', 403);
+    $user['user_id'] = (int)$user['user_id'];
+    $user['is_active'] = (bool)$user['is_active'];
+    $user['owner_id'] = $user['owner_id'] === null ? null : (int)$user['owner_id'];
+    if ($user['role'] === 'employee') {
+        if ($user['owner_id'] === null) {
+            respond(false, null, 'Akun pegawai belum terhubung ke Owner. Hubungi dukungan untuk menghubungkan akun.', 409);
+        }
+        $owner = DB::fetchOne(
+            'SELECT umkm_name, lokasi, sektor, omzet FROM users WHERE id = ? AND role = "owner" AND is_active = 1',
+            [$user['owner_id']]
+        );
+        if (!$owner) respond(false, null, 'Owner terkait tidak tersedia atau tidak aktif. Hubungi dukungan.', 403);
+        foreach (['umkm_name', 'lokasi', 'sektor', 'omzet'] as $field) $user[$field] = $owner[$field];
+    }
+    return $user;
+}
+
+function currentUser(): array {
+    $auth = requireAuth();
+    return userProfile((int)($auth['user_id'] ?? 0));
+}
+
+function factorAverages(): ?array {
+    $data = DB::fetchOne('SELECT * FROM v_factor_averages');
+    if ($data) {
+        foreach (['ins', 'ov', 'ldi', 'weq', 'ops', 'ect'] as $factor) {
+            $value = $data['avg_'.$factor];
+            $data['avg_'.$factor.'_5'] = $value === null ? null : round((float)$value * 5, 2);
+        }
+    }
+    return $data;
 }
 
 // ── JWT helpers ────────────────────────────────────────────────
@@ -100,15 +154,22 @@ try {
             $body = bodyJson();
             $role = $body['role'] ?? 'owner';
 
-            // Validasi profil via Validator
-            $result = Validator::validateSubmission(array_merge($body, [
-                // Isi dummy jawaban agar validasi profil saja yang jalan
-                // (Jawaban divalidasi di submit, bukan register)
-            ]), $role);
-
-            // Ambil hanya error profil (bukan error jawaban)
-            $profileErrors = array_filter($result['errors'], fn($e) =>
-                in_array($e['field'], ['umkm_name','email','role','password']));
+            $email = is_string($body['email'] ?? null) ? strtolower(trim($body['email'])) : '';
+            $password = $body['password'] ?? null;
+            $profileErrors = [];
+            if (!in_array($role, ['owner', 'employee'], true)) {
+                $profileErrors[] = ['field'=>'role', 'code'=>'INVALID_ROLE', 'message'=>'Peran harus owner atau employee.'];
+            }
+            if (strlen($email) > 180 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $profileErrors[] = ['field'=>'email', 'code'=>'INVALID_EMAIL', 'message'=>'Format email tidak valid.'];
+            }
+            if (!is_string($password) || mb_strlen($password) < 8) {
+                $profileErrors[] = ['field'=>'password', 'code'=>'TOO_SHORT', 'message'=>'Kata sandi minimal 8 karakter.'];
+            }
+            if ($role === 'owner' && (!is_string($body['umkm_name'] ?? null) ||
+                mb_strlen(trim($body['umkm_name'])) < 2 || mb_strlen(trim($body['umkm_name'])) > 150)) {
+                $profileErrors[] = ['field'=>'umkm_name', 'code'=>'INVALID_NAME', 'message'=>'Nama UMKM harus 2 sampai 150 karakter.'];
+            }
 
             if (!empty($profileErrors)) {
                 respond(false, ['errors'=>array_values($profileErrors)],
@@ -117,7 +178,7 @@ try {
 
             // Cek email duplikat
             $existing = DB::fetchOne('SELECT id FROM users WHERE email = ?',
-                [strtolower(trim($body['email'] ?? ''))]);
+                [$email]);
             if ($existing) respond(false, null, 'Email sudah terdaftar.', 409);
 
             // Cek duplikat owner untuk UMKM yang sama
@@ -131,33 +192,38 @@ try {
                 }
             }
 
+            $ownerId = null;
+            if ($role === 'employee') {
+                $ownerId = integerParam($body['owner_id'] ?? null, 1, 4294967295);
+                $owner = DB::fetchOne(
+                    'SELECT umkm_name, lokasi, sektor, omzet FROM users WHERE id = ? AND role = "owner" AND is_active = 1',
+                    [$ownerId]
+                );
+                if (!$owner) respond(false, null, 'Owner tidak ditemukan atau tidak aktif.', 422);
+                // Browser business fields are never authoritative for employees.
+                $body = array_merge($body, $owner);
+            }
+
             // Simpan user
-            $hash = password_hash($body['password'] ?? '', PASSWORD_BCRYPT);
+            $hash = password_hash($password, PASSWORD_BCRYPT);
             $id   = DB::execute(
-                'INSERT INTO users (umkm_name,email,password_hash,role,lokasi,sektor,omzet)
-                 VALUES (?,?,?,?,?,?,?)',
+                'INSERT INTO users (umkm_name,email,password_hash,role,lokasi,sektor,omzet,owner_id)
+                 VALUES (?,?,?,?,?,?,?,?)',
                 [
-                    trim($body['umkm_name'] ?? ''),
-                    strtolower(trim($body['email'] ?? '')),
+                    $role === 'employee' ? $body['umkm_name'] : trim($body['umkm_name']),
+                    $email,
                     $hash,
                     $role,
-                    trim($body['lokasi'] ?? '') ?: null,
-                    trim($body['sektor'] ?? '') ?: null,
-                    is_numeric($body['omzet'] ?? '') ? (int)$body['omzet'] : null,
+                    $role === 'employee' ? $body['lokasi'] : (trim($body['lokasi'] ?? '') ?: null),
+                    $role === 'employee' ? $body['sektor'] : (trim($body['sektor'] ?? '') ?: null),
+                    $role === 'employee' ? $body['omzet'] : (is_numeric($body['omzet'] ?? '') ? (int)$body['omzet'] : null),
+                    $ownerId,
                 ]
             );
 
-            $token = jwtEncode(['user_id'=>$id, 'role'=>$role, 'email'=>$body['email'], 'umkm_name'=>trim($body['umkm_name'] ?? '')]);
-            respond(true, [
-                'token'     => $token,
-                'user_id'   => $id,
-                'role'      => $role,
-                'email'     => strtolower(trim($body['email'] ?? '')),
-                'umkm_name' => trim($body['umkm_name'] ?? ''),
-                'lokasi'    => trim($body['lokasi']    ?? ''),
-                'sektor'    => trim($body['sektor']    ?? ''),
-                'omzet'     => is_numeric($body['omzet'] ?? '') ? (int)$body['omzet'] : null,
-            ], 'Registrasi berhasil.');
+            $profile = userProfile($id);
+            $token = jwtEncode(['user_id'=>$id, 'role'=>$role, 'email'=>$email, 'umkm_name'=>$profile['umkm_name']]);
+            respond(true, ['token'=>$token] + $profile, 'Registrasi berhasil.');
         })(),
 
         // ── POST /api.php?action=login ────────────────────────
@@ -184,27 +250,64 @@ try {
                  respond(false, null, "Akun ini terdaftar sebagai {$user['role']}, bukan $roleInput.", 403);
              }
 
+             $user = userProfile((int)$user['id']);
              $token = jwtEncode([
-                 'user_id'   => $user['id'],
+                 'user_id'   => $user['user_id'],
                  'role'      => $user['role'],
                  'email'     => $user['email'],
                  'umkm_name' => $user['umkm_name'],
              ]);
-             respond(true, [
-                 'token'     => $token,
-                 'user_id'   => $user['id'],
-                 'role'      => $user['role'],
-                 'email'     => $user['email'],
-                 'umkm_name' => $user['umkm_name'],
-                 'lokasi'    => $user['lokasi'] ?? '',
-                 'sektor'    => $user['sektor'] ?? '',
-                 'omzet'     => $user['omzet']  ?? null,
-             ], 'Login berhasil.');
+             respond(true, ['token'=>$token] + $user, 'Login berhasil.');
         })(),
 
         // ── POST /api.php?action=submit ───────────────────────
+        $action === 'me' && $method === 'GET' => (function () {
+            respond(true, currentUser());
+        })(),
+
+        $action === 'notifications' && $method === 'GET' => (function () {
+            $user = currentUser();
+            $limit = integerParam($_GET['limit'] ?? 20, 1, PAGE_LIMIT_MAX);
+            $beforeId = isset($_GET['before_id']) ? integerParam($_GET['before_id'], 1, PHP_INT_MAX) : null;
+            $rows = DB::fetchAll(
+                "SELECT id, user_id, submission_id, type, title, message,
+                        DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS created_at,
+                        DATE_FORMAT(read_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS read_at
+                 FROM notifications WHERE user_id = ?" . ($beforeId === null ? '' : ' AND id < ?') .
+                ' ORDER BY id DESC LIMIT ?',
+                $beforeId === null ? [$user['user_id'], $limit + 1] : [$user['user_id'], $beforeId, $limit + 1]
+            );
+            $hasMore = count($rows) > $limit;
+            if ($hasMore) array_pop($rows);
+            foreach ($rows as &$row) {
+                foreach (['id', 'user_id', 'submission_id'] as $key) $row[$key] = (int)$row[$key];
+            }
+            unset($row);
+            $unread = DB::fetchOne('SELECT COUNT(*) AS cnt FROM notifications WHERE user_id = ? AND read_at IS NULL', [$user['user_id']]);
+            respond(true, [
+                'rows' => $rows, 'unread_count' => (int)$unread['cnt'], 'limit' => $limit,
+                'next_before_id' => $hasMore ? $rows[count($rows) - 1]['id'] : null,
+            ]);
+        })(),
+
+        $action === 'notifications_read' && $method === 'POST' => (function () {
+            $user = currentUser();
+            $body = bodyJson();
+            $all = ($body['all'] ?? false) === true;
+            if (($all && array_key_exists('id', $body)) || (!$all && (!isset($body['id']) || array_key_exists('all', $body)))) {
+                respond(false, null, 'Kirim all=true atau id saja.', 400);
+            }
+            $id = $all ? null : integerParam($body['id'], 1, PHP_INT_MAX);
+            $updated = DB::exec(
+                'UPDATE notifications SET read_at = UTC_TIMESTAMP(6) WHERE user_id = ? AND read_at IS NULL' .
+                ($all ? '' : ' AND id = ?'),
+                $all ? [$user['user_id']] : [$user['user_id'], $id]
+            );
+            respond(true, ['updated' => $updated]);
+        })(),
+
         $action === 'submit' && $method === 'POST' => (function () {
-            $auth = requireAuth();
+            $auth = currentUser();
             $body = bodyJson();
             $role = $auth['role'];
 
@@ -217,11 +320,10 @@ try {
                 respond(false, null, 'Anda hanya dapat mengisi kuesioner sekali.', 403);
             }
 
-            // Gabungkan data profil dari JWT dengan jawaban dari body
-            // Sehingga validator tidak error karena umkm_name/email kosong
+            // Resolve identity from the DB so previously issued tokens survive owner edits.
             $submitData = array_merge($body, [
                 'email'     => $auth['email']     ?? '',
-                'umkm_name' => $auth['umkm_name'] ?? ($body['umkm_name'] ?? 'Pengguna'),
+                'umkm_name' => $auth['umkm_name'],
                 'role'      => $role,
             ]);
 
@@ -240,10 +342,9 @@ try {
                 $ownerSubmission = DB::fetchOne(
                     'SELECT s.id, s.score_ins, s.score_ops, s.score_ect, s.score_ov, s.score_ldi, s.score_weq, s.user_id
                      FROM submissions s
-                     JOIN users u ON s.user_id = u.id
-                     WHERE s.role = "owner" AND s.validation_pass = 1 AND u.umkm_name = ?
-                     ORDER BY s.submitted_at DESC LIMIT 1',
-                    [$auth['umkm_name']]
+                     WHERE s.role = "owner" AND s.validation_pass = 1 AND s.user_id = ?
+                     ORDER BY s.submitted_at DESC, s.id DESC LIMIT 1',
+                    [$auth['owner_id']]
                 );
 
                 if (!$ownerSubmission) {
@@ -360,6 +461,8 @@ try {
                         ]
                     );
 
+                    $submissionId = (int)$pdo->lastInsertId();
+
                     // 2. Hitung rata-rata skor semua pegawai di UMKM yang sama (termasuk yang baru saja di-insert)
                     $empAvg = DB::fetchOne(
                         'SELECT 
@@ -368,11 +471,11 @@ try {
                            AVG(s.score_weq) AS avg_weq
                          FROM submissions s
                          JOIN users u ON s.user_id = u.id
-                         WHERE LOWER(TRIM(u.umkm_name)) = LOWER(TRIM(?)) AND s.role = "employee"',
-                        [$auth['umkm_name']]
+                         WHERE u.owner_id = ? AND s.role = "employee"',
+                        [$auth['owner_id']]
                     );
 
-                    $submissionId = (int)$ownerSubmission['id'];
+                    $ownerSubmissionId = (int)$ownerSubmission['id'];
 
                     // Hitung gabungan factorResults dengan rata-rata akumulasi pegawai
                     $combinedFactorResults = [
@@ -405,7 +508,7 @@ try {
                             $composite['composite'] ?? null,
                             $composite['scoreOn5']  ?? null,
                             $composite['category']  ?? null,
-                            $submissionId
+                            $ownerSubmissionId
                         ]
                     );
 
@@ -416,9 +519,8 @@ try {
                         $max  = $factorSchema[$fKey]['max']         ?? 5;
                         DB::execute(
                             'INSERT INTO answers (submission_id,factor_key,question_id,question_code,answer_value,scale_max)
-                             VALUES (?,?,?,?,?,?)
-                             ON DUPLICATE KEY UPDATE answer_value = ?',
-                            [$submissionId, $fKey, $qId, $code, $val, $max, $val]
+                             VALUES (?,?,?,?,?,?)',
+                            [$submissionId, $fKey, $qId, $code, $val, $max]
                         );
                     }
 
@@ -472,6 +574,14 @@ try {
                     $result['scores'] = $combinedScores;
                 }
 
+                if ($result['valid']) {
+                    DB::exec(
+                        'INSERT INTO notifications (user_id, submission_id, type, title, message, created_at)
+                         VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6))',
+                        [$auth['user_id'], $submissionId, 'submission_submitted',
+                         'Formulir tersimpan', 'Formulir Anda berhasil disimpan.']
+                    );
+                }
                 $pdo->commit();
             } catch (Throwable $e) {
                 $pdo->rollBack();
@@ -509,35 +619,41 @@ try {
                    SUM(score_composite >= 0.6) AS sehat_count
                  FROM submissions WHERE validation_pass = 1'
             );
-            $factorAvg = DB::fetchOne(
-                'SELECT * FROM v_factor_averages'
+            $factorAvg = factorAverages();
+            $categoryCounts = DB::fetchAll(
+                'SELECT health_category, COUNT(*) AS count FROM submissions
+                 WHERE validation_pass = 1 GROUP BY health_category ORDER BY health_category'
             );
-            if ($factorAvg) {
-                $factorAvg['avg_ins_5'] = round(($factorAvg['avg_ins'] ?? 0) * 5, 2);
-                $factorAvg['avg_ov_5']  = round(($factorAvg['avg_ov'] ?? 0) * 5, 2);
-                $factorAvg['avg_ldi_5'] = round(($factorAvg['avg_ldi'] ?? 0) * 5, 2);
-                $factorAvg['avg_weq_5'] = round(($factorAvg['avg_weq'] ?? 0) * 5, 2);
-                $factorAvg['avg_ops_5'] = round(($factorAvg['avg_ops'] ?? 0) * 5, 2);
-                $factorAvg['avg_ect_5'] = round(($factorAvg['avg_ect'] ?? 0) * 5, 2);
-            }
-            respond(true, ['stats'=>$stats, 'factor_averages'=>$factorAvg]);
+            foreach ($categoryCounts as &$category) $category['count'] = (int)$category['count'];
+            unset($category);
+            $factorStddev = DB::fetchOne(
+                'SELECT STDDEV_POP(score_ins) AS stddev_ins, STDDEV_POP(score_ov) AS stddev_ov,
+                        STDDEV_POP(score_ldi) AS stddev_ldi, STDDEV_POP(score_weq) AS stddev_weq,
+                        STDDEV_POP(score_ops) AS stddev_ops, STDDEV_POP(score_ect) AS stddev_ect
+                 FROM submissions WHERE validation_pass = 1'
+            );
+            foreach ($factorStddev as &$value) $value = $value === null ? null : (float)$value;
+            unset($value);
+            respond(true, ['stats'=>$stats, 'factor_averages'=>$factorAvg,
+                'category_counts'=>$categoryCounts, 'factor_stddev'=>$factorStddev]);
         })(),
 
         // ── GET /api.php?action=umkm_list ─────────────────────
         $action === 'umkm_list' && $method === 'GET' => (function () {
             requireAuth();
-            $limit  = min((int)($_GET['limit'] ?? PAGE_LIMIT_DEFAULT), PAGE_LIMIT_MAX);
-            $offset = (int)($_GET['offset'] ?? 0);
+            $limit  = integerParam($_GET['limit'] ?? PAGE_LIMIT_DEFAULT, 1, PAGE_LIMIT_MAX);
+            $offset = integerParam($_GET['offset'] ?? 0, 0, PHP_INT_MAX);
             $search = '%'.($_GET['search'] ?? '').'%';
 
             $rows = DB::fetchAll(
                 'SELECT s.submission_id, s.umkm_name, s.lokasi, s.sektor, s.role,
+                        s.score_ins, s.score_ov, s.score_ldi, s.score_weq, s.score_ops, s.score_ect,
                         s.score_composite, s.score_on_5, s.health_category, s.submitted_at, u.omzet
                  FROM v_submission_summary s
                  LEFT JOIN users u ON s.user_id = u.id
                  WHERE s.validation_pass = 1
                    AND (s.umkm_name LIKE ? OR s.lokasi LIKE ? OR s.sektor LIKE ?)
-                 ORDER BY s.submitted_at ASC
+                 ORDER BY s.submitted_at ASC, s.submission_id ASC
                  LIMIT ? OFFSET ?',
                 [$search, $search, $search, $limit, $offset]
             );
@@ -550,19 +666,39 @@ try {
             respond(true, ['rows'=>$rows, 'total'=>(int)($total['cnt']??0), 'limit'=>$limit, 'offset'=>$offset]);
         })(),
 
-        // ── GET /api.php?action=factor_averages ───────────────
+        // ── GET /api.php?action=umkm_owners ─────────────────────
+                $action === 'umkm_owners' && $method === 'GET' => (function () {
+                    // Public endpoint - tidak butuh auth
+                    $rows = DB::fetchAll(
+                        'SELECT id, umkm_name, lokasi FROM users WHERE role = "owner" AND is_active = 1 ORDER BY umkm_name ASC, id ASC'
+                    );
+                    foreach ($rows as &$row) $row['id'] = (int)$row['id'];
+                    unset($row);
+                    respond(true, ['rows'=>$rows]);
+                })(),
+
+                // ── GET /api.php?action=umkm_detail ─────────────────────
+                $action === 'umkm_detail' && $method === 'GET' => (function () {
+                    // Public endpoint - tidak butuh auth
+                    $umkm_name = trim($_GET['umkm_name'] ?? '');
+                    if (!$umkm_name) {
+                        respond(false, null, 'Parameter umkm_name wajib diisi.', 400);
+                    }
+                    $row = DB::fetchOne(
+                        'SELECT id, umkm_name, email, lokasi, sektor, omzet, is_active, created_at, updated_at
+                         FROM users WHERE role = "owner" AND LOWER(TRIM(umkm_name)) = LOWER(?)',
+                        [$umkm_name]
+                    );
+                    if (!$row) {
+                        respond(false, null, 'UMKM tidak ditemukan.', 404);
+                    }
+                    respond(true, $row);
+                })(),
+
+                // ── GET /api.php?action=factor_averages ───────────────
         $action === 'factor_averages' && $method === 'GET' => (function () {
             requireAuth();
-            $data = DB::fetchOne('SELECT * FROM v_factor_averages');
-            if ($data) {
-                $data['avg_ins_5'] = round(($data['avg_ins'] ?? 0) * 5, 2);
-                $data['avg_ov_5']  = round(($data['avg_ov'] ?? 0) * 5, 2);
-                $data['avg_ldi_5'] = round(($data['avg_ldi'] ?? 0) * 5, 2);
-                $data['avg_weq_5'] = round(($data['avg_weq'] ?? 0) * 5, 2);
-                $data['avg_ops_5'] = round(($data['avg_ops'] ?? 0) * 5, 2);
-                $data['avg_ect_5'] = round(($data['avg_ect'] ?? 0) * 5, 2);
-            }
-            respond(true, $data);
+            respond(true, factorAverages());
         })(),
 
         // ── 404 ───────────────────────────────────────────────
