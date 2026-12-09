@@ -218,49 +218,9 @@ INSERT IGNORE INTO `question_definitions`
 ('ect_oh35','OH-35','ECT','Situasi arus kas bisnis kami sangat sehat dan stabil',"Our business's cash flow situation is very healthy and stable",5,35);
 
 
--- ============================================================
---  7. VIEW  — ringkasan skor per submission (untuk dashboard)
--- ============================================================
-CREATE OR REPLACE VIEW `v_submission_summary` AS
-SELECT
-  s.id                AS submission_id,
-  u.id                AS user_id,
-  u.umkm_name,
-  u.email,
-  u.lokasi,
-  u.sektor,
-  s.role,
-  s.status,
-  s.validation_pass,
-  s.submitted_at,
-  s.score_ins,
-  s.score_ov,
-  s.score_ldi,
-  s.score_weq,
-  s.score_ops,
-  s.score_ect,
-  s.score_composite,
-  s.score_on_5,
-  s.health_category
-FROM submissions s
-JOIN users u ON u.id = s.user_id;
+-- (View v_submission_summary dan v_factor_averages dihapus untuk kompatibilitas InfinityFree;
+--  backend/api.php sudah memakai query langsung tanpa VIEW.)
 
-
--- ============================================================
---  8. VIEW  — rata-rata skor per faktor (untuk halaman Home)
--- ============================================================
-CREATE OR REPLACE VIEW `v_factor_averages` AS
-SELECT
-  ROUND(AVG(score_ins), 4)       AS avg_ins,
-  ROUND(AVG(score_ov),  4)       AS avg_ov,
-  ROUND(AVG(score_ldi), 4)       AS avg_ldi,
-  ROUND(AVG(score_weq), 4)       AS avg_weq,
-  ROUND(AVG(score_ops), 4)       AS avg_ops,
-  ROUND(AVG(score_ect), 4)       AS avg_ect,
-  ROUND(AVG(score_composite), 4) AS avg_composite,
-  COUNT(*)                        AS total_submissions
-FROM submissions
-WHERE validation_pass = 1;
 
 
 -- ============================================================

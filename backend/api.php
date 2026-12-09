@@ -88,7 +88,18 @@ function currentUser(): array {
 }
 
 function factorAverages(): ?array {
-    $data = DB::fetchOne('SELECT * FROM v_factor_averages');
+    $data = DB::fetchOne(
+        'SELECT ROUND(AVG(score_ins), 4) AS avg_ins,
+                ROUND(AVG(score_ov),  4) AS avg_ov,
+                ROUND(AVG(score_ldi), 4) AS avg_ldi,
+                ROUND(AVG(score_weq), 4) AS avg_weq,
+                ROUND(AVG(score_ops), 4) AS avg_ops,
+                ROUND(AVG(score_ect), 4) AS avg_ect,
+                ROUND(AVG(score_composite), 4) AS avg_composite,
+                COUNT(*) AS total_submissions
+         FROM submissions
+         WHERE validation_pass = 1'
+    );
     if ($data) {
         foreach (['ins', 'ov', 'ldi', 'weq', 'ops', 'ect'] as $factor) {
             $value = $data['avg_'.$factor];
@@ -1129,21 +1140,23 @@ try {
             $search = '%'.($_GET['search'] ?? '').'%';
 
             $rows = DB::fetchAll(
-                'SELECT s.submission_id, s.umkm_name, s.lokasi, s.sektor, s.role,
+                'SELECT s.id AS submission_id, u.umkm_name, u.lokasi, u.sektor, s.role,
                         s.score_ins, s.score_ov, s.score_ldi, s.score_weq, s.score_ops, s.score_ect,
                         s.score_composite, s.score_on_5, s.health_category, s.submitted_at, u.omzet
-                 FROM v_submission_summary s
-                 LEFT JOIN users u ON s.user_id = u.id
+                 FROM submissions s
+                 JOIN users u ON u.id = s.user_id
                  WHERE s.validation_pass = 1
-                   AND (s.umkm_name LIKE ? OR s.lokasi LIKE ? OR s.sektor LIKE ?)
-                 ORDER BY s.submitted_at ASC, s.submission_id ASC
+                   AND (u.umkm_name LIKE ? OR u.lokasi LIKE ? OR u.sektor LIKE ?)
+                 ORDER BY s.submitted_at ASC, s.id ASC
                  LIMIT ? OFFSET ?',
                 [$search, $search, $search, $limit, $offset]
             );
             $total = DB::fetchOne(
-                'SELECT COUNT(*) as cnt FROM v_submission_summary
-                 WHERE validation_pass = 1
-                   AND (umkm_name LIKE ? OR lokasi LIKE ? OR sektor LIKE ?)',
+                'SELECT COUNT(*) as cnt
+                 FROM submissions s
+                 JOIN users u ON u.id = s.user_id
+                 WHERE s.validation_pass = 1
+                   AND (u.umkm_name LIKE ? OR u.lokasi LIKE ? OR u.sektor LIKE ?)',
                 [$search, $search, $search]
             );
             respond(true, ['rows'=>$rows, 'total'=>(int)($total['cnt']??0), 'limit'=>$limit, 'offset'=>$offset]);
@@ -1257,12 +1270,13 @@ try {
                 );
 
                 $latest = DB::fetchOne(
-                    "SELECT s.submission_id, s.user_id, s.role, s.umkm_name, s.lokasi, s.sektor,
+                    "SELECT s.id AS submission_id, s.user_id, s.role, u.umkm_name, u.lokasi, u.sektor,
                             s.score_ins, s.score_ov, s.score_ldi, s.score_weq, s.score_ops, s.score_ect,
                             s.score_composite, s.score_on_5, s.health_category, s.submitted_at
-                     FROM v_submission_summary s
+                     FROM submissions s
+                     JOIN users u ON u.id = s.user_id
                      WHERE s.user_id IN ($placeholders) AND s.validation_pass = 1
-                     ORDER BY s.submitted_at DESC, s.submission_id DESC
+                     ORDER BY s.submitted_at DESC, s.id DESC
                      LIMIT 1",
                     $memberIds
                 );
@@ -1274,12 +1288,13 @@ try {
                     $latest['submitted_at']    = $publishedLatest['submitted_at'] ?? ($latest['submitted_at'] ?? null);
                 } elseif (!$latest) {
                     $latest = DB::fetchOne(
-                        "SELECT s.submission_id, s.user_id, s.role, s.umkm_name, s.lokasi, s.sektor,
+                        "SELECT s.id AS submission_id, s.user_id, s.role, u.umkm_name, u.lokasi, u.sektor,
                                 s.score_ins, s.score_ov, s.score_ldi, s.score_weq, s.score_ops, s.score_ect,
                                 s.score_composite, s.score_on_5, s.health_category, s.submitted_at
-                         FROM v_submission_summary s
+                         FROM submissions s
+                         JOIN users u ON u.id = s.user_id
                          WHERE s.user_id IN ($placeholders) AND s.status IN ('submitted', 'validated')
-                         ORDER BY s.submitted_at DESC, s.submission_id DESC
+                         ORDER BY s.submitted_at DESC, s.id DESC
                          LIMIT 1",
                         $memberIds
                     );
