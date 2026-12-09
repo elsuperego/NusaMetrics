@@ -469,6 +469,40 @@ $method = $_SERVER['REQUEST_METHOD'];
 try {
     match (true) {
 
+        // ── GET /api.php?action=health (diagnostik aman tanpa bocorkan rahasia) ──
+        $action === 'health' && $method === 'GET' => (function () {
+            $checks = [
+                'php_version' => PHP_VERSION,
+                'env_file'    => is_file(__DIR__ . '/.env'),
+                'db_host_set' => DB_HOST !== 'localhost',
+                'db_connected'=> false,
+                'schema_ok'   => false,
+                'missing'     => [],
+            ];
+            try {
+                DB::pdo()->query('SELECT 1');
+                $checks['db_connected'] = true;
+                $userCols = array_column(DB::fetchAll('SHOW COLUMNS FROM users'), 'Field');
+                foreach (['owner_id', 'id_umkm'] as $col) {
+                    if (!in_array($col, $userCols, true)) $checks['missing'][] = 'users.' . $col;
+                }
+                $subCols = array_column(DB::fetchAll('SHOW COLUMNS FROM submissions'), 'Field');
+                if (!in_array('period_id', $subCols, true)) $checks['missing'][] = 'submissions.period_id';
+                foreach (['invites', 'evaluation_periods', 'notifications', 'conversation_log'] as $tbl) {
+                    if (!DB::fetchOne('SHOW TABLES LIKE ?', [$tbl])) $checks['missing'][] = 'table:' . $tbl;
+                }
+                $checks['schema_ok'] = empty($checks['missing']);
+            } catch (Throwable $e) {
+                $checks['db_error_code'] = $e->getCode();
+                $checks['db_error_hint'] = str_contains($e->getMessage(), 'Access denied')
+                    ? 'Username/password/nama DB salah di backend/.env'
+                    : (str_contains($e->getMessage(), 'Unknown database')
+                        ? 'Nama database (DB_NAME) tidak ditemukan'
+                        : 'Gagal konek ke DB_HOST (' . DB_HOST . ')');
+            }
+            respond(true, $checks, $checks['db_connected'] && $checks['schema_ok'] ? 'Backend siap.' : 'Perlu perbaikan konfigurasi/skema.');
+        })(),
+
         // ── POST /api.php?action=register ─────────────────────
         $action === 'register' && $method === 'POST' => (function () {
             $body = bodyJson();
@@ -2500,9 +2534,9 @@ PERTANYAAN PENGGUNA:
 {$message}";
 
             $reply = '';
-            $openaiUrl = getenv('GROQ_BASE_URL') ?: 'https://api.groq.com/openai/v1/chat/completions';
-            $openaiKey = getenv('GROQ_API_KEY') ?: '';
-            $openaiModel = getenv('GROQ_MODEL') ?: 'qwen/qwen3.8-27b';
+            $openaiUrl = cfgEnv('GROQ_BASE_URL', 'https://api.groq.com/openai/v1/chat/completions');
+            $openaiKey = cfgEnv('GROQ_API_KEY', '');
+            $openaiModel = cfgEnv('GROQ_MODEL', 'qwen/qwen3.8-27b');
 
             if ($openaiKey !== '') {
                 $openaiPayload = json_encode([
