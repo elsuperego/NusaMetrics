@@ -29,11 +29,11 @@ if (is_file($__envFile) && is_readable($__envFile)) {
 unset($__envFile, $__line, $__key, $__val);
 
 if (!function_exists('cfgEnv')) {
-    function cfgEnv(string $key, string $default = ''): string {
+    function cfgEnv(string $key, string $default = '', bool $allowEmpty = false): string {
         $val = getenv($key);
-        if ($val !== false && $val !== '') return (string)$val;
-        if (isset($_ENV[$key]) && $_ENV[$key] !== '') return (string)$_ENV[$key];
-        if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') return (string)$_SERVER[$key];
+        if ($val !== false && ($allowEmpty || $val !== '')) return (string)$val;
+        if (array_key_exists($key, $_ENV) && ($allowEmpty || $_ENV[$key] !== '')) return (string)$_ENV[$key];
+        if (array_key_exists($key, $_SERVER) && ($allowEmpty || $_SERVER[$key] !== '')) return (string)$_SERVER[$key];
         return $default;
     }
 }
@@ -54,7 +54,8 @@ define('PAGE_LIMIT_DEFAULT', 15);
 define('PAGE_LIMIT_MAX',    100);
 
 // ── n8n Webhook URLs ────────────────────────────────────────────
-define('N8N_WEBHOOK_REGISTER', cfgEnv('N8N_WEBHOOK_REGISTER', 'http://localhost:5678/webhook/register'));
-define('N8N_WEBHOOK_EVALUATE', cfgEnv('N8N_WEBHOOK_EVALUATE', 'http://localhost:5678/webhook/evaluate'));
-define('N8N_WEBHOOK_INVITE',   cfgEnv('N8N_WEBHOOK_INVITE',   'http://localhost:5678/webhook/invite-pegawai-v2'));
-define('N8N_WEBHOOK_REMINDER', cfgEnv('N8N_WEBHOOK_REMINDER', 'http://localhost:5678/webhook/pending_reminders'));
+define('N8N_ENABLED', strtolower(cfgEnv('N8N_ENABLED', 'true')) !== 'false');
+define('N8N_WEBHOOK_REGISTER', cfgEnv('N8N_WEBHOOK_REGISTER', 'http://localhost:5678/webhook/register', true));
+define('N8N_WEBHOOK_EVALUATE', cfgEnv('N8N_WEBHOOK_EVALUATE', 'http://localhost:5678/webhook/evaluate', true));
+define('N8N_WEBHOOK_INVITE',   cfgEnv('N8N_WEBHOOK_INVITE',   'http://localhost:5678/webhook/invite-pegawai-v2', true));
+define('N8N_WEBHOOK_REMINDER', cfgEnv('N8N_WEBHOOK_REMINDER', 'http://localhost:5678/webhook/pending_reminders', true));

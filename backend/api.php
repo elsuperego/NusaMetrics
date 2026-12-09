@@ -280,8 +280,11 @@ function collectPeriodRecipients(int $ownerId, int $periodId): array {
 }
 
 function postWebhookJson(string $url, string $jsonPayload, int $timeout = 8): array {
-    if ($url === '' || !function_exists('curl_init')) {
-        return ['ok' => false, 'status' => 0, 'error' => 'curl unavailable', 'body' => false];
+    if (!N8N_ENABLED || $url === '' || !function_exists('curl_init')) {
+        return ['ok' => false, 'status' => 0, 'error' => 'webhook disabled', 'body' => false];
+    }
+    if (APP_ENV === 'production' && (str_contains($url, 'localhost') || str_contains($url, '127.0.0.1'))) {
+        return ['ok' => false, 'status' => 0, 'error' => 'localhost skipped in production', 'body' => false];
     }
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -2532,8 +2535,9 @@ PERTANYAAN PENGGUNA:
 {$message}";
 
             $reply = '';
+            $aiLocalOnly = strtolower(cfgEnv('AI_LOCAL_ONLY', 'false')) === 'true';
             $openaiUrl = cfgEnv('GROQ_BASE_URL', 'https://api.groq.com/openai/v1/chat/completions');
-            $openaiKey = cfgEnv('GROQ_API_KEY', '');
+            $openaiKey = $aiLocalOnly ? '' : cfgEnv('GROQ_API_KEY', '');
             $openaiModel = cfgEnv('GROQ_MODEL', 'qwen/qwen3.8-27b');
 
             if ($openaiKey !== '') {
