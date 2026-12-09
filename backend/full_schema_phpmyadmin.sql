@@ -39,8 +39,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `idx_role` (`role`),
   KEY `idx_sektor` (`sektor`),
   KEY `idx_users_owner_id` (`owner_id`),
-  KEY `idx_id_umkm` (`id_umkm`),
-  CONSTRAINT `fk_users_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  KEY `idx_id_umkm` (`id_umkm`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Akun pengguna NexaUMKM (owner & pegawai)';
 
@@ -75,9 +74,7 @@ CREATE TABLE IF NOT EXISTS `submissions` (
   KEY `idx_user`   (`user_id`),
   KEY `idx_sub_period` (`period_id`),
   KEY `idx_status` (`status`),
-  KEY `idx_submitted` (`submitted_at`),
-  CONSTRAINT `fk_sub_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
-    ON DELETE RESTRICT ON UPDATE CASCADE
+  KEY `idx_submitted` (`submitted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Header setiap pengiriman formulir SiSEHAT';
 
@@ -97,10 +94,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_sub_question` (`submission_id`, `question_id`),
   KEY `idx_factor`   (`factor_key`),
-  KEY `idx_qid`      (`question_id`),
-  CONSTRAINT `fk_ans_sub` FOREIGN KEY (`submission_id`) REFERENCES `submissions`(`id`)
-    ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `chk_answer_range` CHECK (`answer_value` >= 1 AND `answer_value` <= `scale_max`)
+  KEY `idx_qid`      (`question_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Jawaban per pertanyaan tiap submission';
 
@@ -119,9 +113,7 @@ CREATE TABLE IF NOT EXISTS `validation_log` (
   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_vlog_sub`   (`submission_id`),
-  KEY `idx_vlog_level` (`level`),
-  CONSTRAINT `fk_vlog_sub` FOREIGN KEY (`submission_id`) REFERENCES `submissions`(`id`)
-    ON DELETE CASCADE ON UPDATE CASCADE
+  KEY `idx_vlog_level` (`level`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Log error & warning dari proses validasi';
 
@@ -241,9 +233,7 @@ CREATE TABLE IF NOT EXISTS `invites` (
   UNIQUE KEY `uq_invite_code` (`invite_code`),
   KEY `idx_owner` (`owner_id`),
   KEY `idx_status` (`status`),
-  KEY `idx_expires` (`expires_at`),
-  CONSTRAINT `fk_invite_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_invite_used_by` FOREIGN KEY (`used_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+  KEY `idx_expires` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Kode undangan pegawai (NUSA-XXXXX) + Magic Link';
 
@@ -261,8 +251,7 @@ CREATE TABLE IF NOT EXISTS `evaluation_periods` (
   `created_by`            INT UNSIGNED    NOT NULL,
   `created_at`            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_owner_status` (`owner_id`, `status`),
-  CONSTRAINT `fk_period_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+  KEY `idx_owner_status` (`owner_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Periode evaluasi per UMKM (owner)';
 
@@ -282,9 +271,7 @@ CREATE TABLE IF NOT EXISTS `evaluation_results` (
   `published_at`    DATETIME        DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_owner_period` (`owner_id`, `period_id`),
-  KEY `idx_period` (`period_id`),
-  CONSTRAINT `fk_result_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_result_period` FOREIGN KEY (`period_id`) REFERENCES `evaluation_periods`(`id`) ON DELETE CASCADE
+  KEY `idx_period` (`period_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Hasil evaluasi gabungan per periode';
 
@@ -298,8 +285,7 @@ CREATE TABLE IF NOT EXISTS `result_factor_scores` (
   `factor_score`   DECIMAL(5,4)    DEFAULT NULL,
   `respondent_count` INT UNSIGNED  DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_result_factor` (`result_id`, `factor_key`),
-  CONSTRAINT `fk_rfs_result` FOREIGN KEY (`result_id`) REFERENCES `evaluation_results`(`id`) ON DELETE CASCADE
+  UNIQUE KEY `uq_result_factor` (`result_id`, `factor_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Skor per faktor dari evaluation_results';
 
@@ -313,13 +299,11 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   `type`          VARCHAR(40)     NOT NULL DEFAULT 'info',
   `title`         VARCHAR(160)    NOT NULL,
   `message`       TEXT            NOT NULL,
-  `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `created_at`    DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   `read_at`       DATETIME(6)     DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_user_unread` (`user_id`, `read_at`),
-  KEY `idx_created` (`created_at`),
-  CONSTRAINT `fk_notif_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_notif_sub` FOREIGN KEY (`submission_id`) REFERENCES `submissions`(`id`) ON DELETE SET NULL
+  KEY `idx_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Notifikasi in-app untuk pengguna';
 
@@ -333,8 +317,8 @@ CREATE TABLE IF NOT EXISTS `benchmark_cache` (
   `skala`           VARCHAR(20)     NOT NULL,
   `klasifikasi`     VARCHAR(30)     NOT NULL,
   `avg_skor_total`  DECIMAL(5,2)    NOT NULL,
-  `top_factors`     JSON            NOT NULL,
-  `bottom_factors`  JSON            NOT NULL,
+  `top_factors`     LONGTEXT        NOT NULL,
+  `bottom_factors`  LONGTEXT        NOT NULL,
   `sample_count`    INT UNSIGNED    NOT NULL,
   `computed_at`     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -357,8 +341,7 @@ CREATE TABLE IF NOT EXISTS `conversation_log` (
   `created_at`       DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
   KEY `idx_umkm_conv` (`umkm_id`, `conversation_id`),
-  KEY `idx_created` (`created_at`),
-  CONSTRAINT `fk_conv_umkm` FOREIGN KEY (`umkm_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+  KEY `idx_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Log percakapan AI Consultant per UMKM';
 
