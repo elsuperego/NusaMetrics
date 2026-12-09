@@ -133,9 +133,9 @@ class Validator {
         }
         if($wt===0) return null;
         $comp=round($ws/$wt,4); $s5=round($comp*5,2);
-        $cats=[['label'=>'SANGAT BAIK','min'=>0.80],['label'=>'BAIK','min'=>0.60],
-               ['label'=>'CUKUP','min'=>0.40],['label'=>'PERLU PERHATIAN','min'=>0.00]];
-        $cat='PERLU PERHATIAN';
+        $cats=[['label'=>'SANGAT SEHAT','min'=>0.80],['label'=>'SEHAT','min'=>0.60],
+               ['label'=>'CUKUP SEHAT','min'=>0.40],['label'=>'KURANG SEHAT','min'=>0.00]];
+        $cat='KURANG SEHAT';
         foreach($cats as $c) { if($comp>=$c['min']){$cat=$c['label'];break;} }
         return ['composite'=>$comp,'scoreOn5'=>$s5,'category'=>$cat];
     }

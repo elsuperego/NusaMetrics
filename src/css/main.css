@@ -949,3 +949,170 @@ body:has(#dashboard-app.active) { background: var(--ink); color: var(--paper); c
   #dashboard-app .form-main { min-width: 0; }
   #dashboard-app .profile-actions { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* =====================================================================
+   NEW PAGES: Comparison, UMKM & Rekomendasi, Ringkasan UMKM
+   ===================================================================== */
+
+.page-header { margin-bottom: 20px; }
+.page-header h2 { font-size: 22px; font-weight: 800; color: var(--paper); margin-bottom: 4px; }
+.page-subtitle { color: var(--mute); font-size: 14px; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; padding: 16px; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.toolbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+.search-wrap { position: relative; }
+.search-wrap input { padding: 10px 14px 10px 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink-3); color: var(--paper); font-family: inherit; font-size: 13px; width: 280px; transition: border-color 0.2s, box-shadow 0.2s; }
+.search-wrap input:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px rgba(200,245,66,0.15); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mute); pointer-events: none; }
+
+.filter-wrap { position: relative; }
+.dropdown-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink-3); color: var(--paper); font-family: inherit; font-size: 13px; cursor: pointer; min-height: 44px; transition: border-color 0.2s, background 0.2s; }
+.dropdown-toggle:hover { border-color: var(--mute); background: #242424; }
+.dropdown-menu { position: absolute; top: calc(100% + 6px); right: 0; background: var(--ink-3); border: 1px solid var(--line); border-radius: 8px; min-width: 200px; max-height: 300px; overflow-y: auto; z-index: 100; display: none; box-shadow: var(--shadow-lg); }
+.dropdown-menu.show { display: block; }
+.dropdown-item { display: block; width: 100%; padding: 12px 16px; border: none; background: transparent; color: var(--paper); font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; min-height: 44px; }
+.dropdown-item:hover { background: #242424; }
+
+/* Stat Cards Grid */
+.comparison-stats-grid,
+.summary-stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card, .stat-mini { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-align: center; }
+.stat-card .stat-value,
+.stat-mini .stat-mini-value { font-size: 28px; font-weight: 800; color: var(--lime); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-card .stat-label,
+.stat-mini .stat-mini-label { font-size: 12px; color: var(--mute); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Comparison Header */
+.comparison-header { margin-bottom: 24px; }
+.comparison-header h2 { font-size: 22px; font-weight: 800; color: var(--paper); margin-bottom: 8px; }
+.comparison-subtitle { color: var(--mute); font-size: 14px; line-height: 1.5; }
+
+/* Main Grid Layouts */
+.comparison-main-grid,
+.summary-main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+@media (max-width: 900px) {
+  .comparison-main-grid,
+  .summary-main-grid { grid-template-columns: 1fr; }
+}
+
+/* Cards */
+.comparison-chart-card,
+.comparison-factors-card { min-height: 380px; }
+
+/* Factor Comparison Table */
+.factor-comparison-table { overflow-x: auto; }
+.factor-comparison-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.factor-comparison-table th,
+.factor-comparison-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.factor-comparison-table th { color: var(--mute); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: var(--ink-3); }
+.factor-comparison-table tr:hover td { background: var(--ink-3); }
+.factor-comparison-table .factor-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.factor-comparison-table .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.gap-negative { color: var(--coral); }
+.gap-positive { color: var(--lime); }
+
+/* Insights Grid */
+.comparison-insights-grid,
+.insights-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+@media (max-width: 640px) {
+  .comparison-insights-grid,
+  .insights-duo { grid-template-columns: 1fr; }
+}
+.insight-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.insight-card.strength { border-color: rgba(16,185,129,0.3); }
+.insight-card.weakness { border-color: rgba(239,68,68,0.3); }
+.insight-icon { font-size: 24px; margin-bottom: 8px; }
+.insight-card h4 { font-size: 14px; font-weight: 700; color: var(--paper); margin-bottom: 8px; }
+.insight-factor { font-size: 16px; font-weight: 600; color: var(--lime); margin-bottom: 4px; }
+.insight-score { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--paper); margin-bottom: 12px; }
+.insight-desc { font-size: 13px; color: var(--mute); line-height: 1.6; }
+
+/* Peer Table */
+.peer-table-wrap { overflow-x: auto; }
+.peer-table-wrap .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.peer-table-wrap .data-table th,
+.peer-table-wrap .data-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.peer-table-wrap .data-table th { color: var(--mute); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: var(--ink-3); }
+.peer-table-wrap .data-table tr:hover td { background: var(--ink-3); }
+.peer-table-wrap .data-table tr.current-user { background: rgba(200,245,66,0.08); }
+.peer-table-wrap .data-table tr.current-user:hover td { background: rgba(200,245,66,0.12); }
+.peer-table-wrap .umkm-name { font-weight: 600; }
+.peer-table-wrap .badge-you { font-size: 10px; padding: 2px 6px; background: var(--lime); color: var(--lime-ink); border-radius: 4px; font-weight: 700; margin-left: 8px; }
+
+/* Status Badges */
+.status-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+.status-badge.status-excellent { background: rgba(16,185,129,0.15); color: #10B981; }
+.status-badge.status-good { background: rgba(245,158,11,0.15); color: #F59E0B; }
+.status-badge.status-warning { background: rgba(239,68,68,0.15); color: #EF4444; }
+.status-badge.status-critical { background: rgba(185,28,28,0.15); color: #B91C1C; }
+
+/* Factor Badge Mini */
+.factor-badge-mini { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; color: #fff; margin-right: 6px; font-family: 'JetBrains Mono', monospace; }
+
+/* Recommendation Cell */
+.rec-cell { display: flex; flex-direction: column; gap: 4px; }
+.rec-priority { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; align-self: flex-start; }
+.rec-priority.tinggi { background: rgba(239,68,68,0.2); color: #EF4444; }
+.rec-priority.sedang { background: rgba(245,158,11,0.2); color: #F59E0B; }
+.rec-priority.rendah { background: rgba(16,185,129,0.2); color: #10B981; }
+
+/* Insight Summary */
+.insight-summary { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-top: 16px; }
+.insight-summary h3 { font-size: 15px; font-weight: 700; color: var(--paper); margin-bottom: 12px; }
+.insight-summary p { font-size: 13px; color: var(--mute); line-height: 1.7; margin-bottom: 8px; }
+.insight-note { font-style: italic; color: var(--mute) !important; font-size: 12px !important; }
+
+/* Pagination */
+.pagination-wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--line); }
+.pagination-info { font-size: 13px; color: var(--mute); }
+.pagination-btns { display: flex; align-items: center; gap: 4px; }
+.page-btn { min-width: 40px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); background: var(--ink-3); color: var(--paper); border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+.page-btn:hover:not(:disabled) { border-color: var(--mute); background: #242424; }
+.page-btn.active { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* =====================================================================
+   RINGKASAN UMKM PAGE
+   ===================================================================== */
+
+.summary-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; padding: 24px; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.summary-identity { display: flex; align-items: center; gap: 16px; }
+.summary-avatar { width: 56px; height: 56px; border-radius: 12px; background: var(--lime); color: var(--lime-ink); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; flex-shrink: 0; }
+.summary-identity h2 { font-size: 22px; font-weight: 800; color: var(--paper); margin: 0; }
+.summary-meta { color: var(--mute); font-size: 13px; margin: 4px 0 0; }
+.summary-id { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--mute); margin: 4px 0 0; }
+
+.summary-score-badge { display: flex; flex-direction: column; align-items: center; padding: 16px 28px; border-radius: 12px; border: 2px solid; min-width: 90px; }
+.summary-score-value { font-size: 36px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.summary-score-label { font-size: 13px; font-weight: 600; opacity: 0.9; }
+
+.summary-stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+/* Factor Bars */
+.factor-bars { display: flex; flex-direction: column; gap: 14px; }
+.factor-bar-row { display: grid; grid-template-columns: 180px 1fr 60px; align-items: center; gap: 12px; }
+.factor-bar-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--paper); min-width: 0; }
+.factor-bar-label .factor-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.factor-bar-track { height: 8px; background: var(--ink-3); border-radius: 4px; overflow: hidden; }
+.factor-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+.factor-bar-score { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--mute); text-align: right; min-width: 50px; }
+.factor-bar-row.weak .factor-bar-label::after { content: ''; }
+.tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+.tag-weak { background: rgba(239,68,68,0.2); color: #EF4444; }
+.tag-strong { background: rgba(16,185,129,0.2); color: #10B981; }
+
+/* Chart Caption */
+.chart-caption { text-align: center; font-size: 12px; color: var(--mute); margin-top: 12px; }
+
+/* Summary Radar Chart Card */
+#page-umkmsummary .card:nth-child(2) { min-height: 380px; }
+
+/* Responsive for Summary Page */
+@media (max-width: 640px) {
+  .summary-header { flex-direction: column; align-items: flex-start; text-align: left; }
+  .summary-score-badge { width: 100%; flex-direction: row; justify-content: center; gap: 16px; }
+  .factor-bar-row { grid-template-columns: 140px 1fr 50px; }
+  .factor-bar-label { font-size: 12px; }
+}

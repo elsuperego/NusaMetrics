@@ -256,4 +256,143 @@ FROM submissions
 WHERE validation_pass = 1;
 
 
+-- ============================================================
+--  9. TABEL INVITES  (kode undangan NUSA-XXXXX untuk pegawai)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `invites` (
+  `id`           INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  `owner_id`     INT UNSIGNED    NOT NULL                    COMMENT 'FK → users.id (pemilik yang buat)',
+  `invite_code`  VARCHAR(12)     NOT NULL                    COMMENT 'Kode undangan: NUSA-XXXXX',
+  `invited_email` VARCHAR(180)   DEFAULT NULL                COMMENT 'Email target (opsional, terkunci jika diisi)',
+  `status`       ENUM('aktif','terpakai','dicabut','kedaluwarsa') NOT NULL DEFAULT 'aktif',
+  `expires_at`   DATETIME        NOT NULL                    COMMENT 'Kode berlaku sampai',
+  `used_at`      DATETIME        DEFAULT NULL                COMMENT 'Kapan kode digunakan',
+  `used_by`      INT UNSIGNED    DEFAULT NULL                COMMENT 'FK → users.id (siapa yang pakai)',
+  `created_at`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_invite_code` (`invite_code`),
+  KEY `idx_owner` (`owner_id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_expires` (`expires_at`),
+  CONSTRAINT `fk_invite_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_invite_used_by` FOREIGN KEY (`used_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Kode undangan pegawai (NUSA-XXXXX) + Magic Link';
+
+-- ============================================================
+-- 10. TABEL EVALUATION_PERIODS  (periode evaluasi per owner)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `evaluation_periods` (
+  `id`                    INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  `owner_id`              INT UNSIGNED    NOT NULL,
+  `period_name`           VARCHAR(120)    NOT NULL,
+  `status`                ENUM('open','published','closed') NOT NULL DEFAULT 'open',
+  `min_employee_responses` INT UNSIGNED    NOT NULL DEFAULT 1,
+  `started_at`            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `completed_at`          DATETIME        DEFAULT NULL,
+  `created_by`            INT UNSIGNED    NOT NULL,
+  `created_at`            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_owner_status` (`owner_id`, `status`),
+  CONSTRAINT `fk_period_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Periode evaluasi per UMKM (owner)';
+
+-- ============================================================
+-- 11. TABEL EVALUATION_RESULTS  (skor gabungan per periode)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `evaluation_results` (
+  `id`              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  `owner_id`        INT UNSIGNED    NOT NULL,
+  `period_id`       INT UNSIGNED    NOT NULL,
+  `score_composite` DECIMAL(5,4)    DEFAULT NULL,
+  `score_on_5`      DECIMAL(4,2)    DEFAULT NULL,
+  `health_category` VARCHAR(30)     DEFAULT NULL,
+  `respondent_count` INT UNSIGNED   DEFAULT NULL,
+  `status`          ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  `calculated_at`   DATETIME        DEFAULT NULL,
+  `published_at`    DATETIME        DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_owner_period` (`owner_id`, `period_id`),
+  KEY `idx_period` (`period_id`),
+  CONSTRAINT `fk_result_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_result_period` FOREIGN KEY (`period_id`) REFERENCES `evaluation_periods`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Hasil evaluasi gabungan per periode';
+
+-- ============================================================
+-- 12. TABEL RESULT_FACTOR_SCORES  (skor per faktor dari hasil)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `result_factor_scores` (
+  `id`             INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  `result_id`      INT UNSIGNED    NOT NULL,
+  `factor_key`     VARCHAR(5)      NOT NULL,
+  `factor_score`   DECIMAL(5,4)    DEFAULT NULL,
+  `respondent_count` INT UNSIGNED  DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_result_factor` (`result_id`, `factor_key`),
+  CONSTRAINT `fk_rfs_result` FOREIGN KEY (`result_id`) REFERENCES `evaluation_results`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Skor per faktor dari evaluation_results';
+
+-- ============================================================
+-- 13. TABEL NOTIFICATIONS  (notifikasi in-app)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `notifications` (
+  `id`            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  `user_id`       INT UNSIGNED    NOT NULL,
+  `submission_id` INT UNSIGNED    DEFAULT NULL,
+  `type`          VARCHAR(40)     NOT NULL DEFAULT 'info',
+  `title`         VARCHAR(160)    NOT NULL,
+  `message`       TEXT            NOT NULL,
+  `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `read_at`       DATETIME(6)     DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_unread` (`user_id`, `read_at`),
+  KEY `idx_created` (`created_at`),
+  CONSTRAINT `fk_notif_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_notif_sub` FOREIGN KEY (`submission_id`) REFERENCES `submissions`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Notifikasi in-app untuk pengguna';
+
+-- ============================================================
+-- 14. TABEL BENCHMARK_CACHE  (cache perbandingan anonim per sektor/skala/klasifikasi)
+--     Di-update oleh Cron nightly (compute_benchmark)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `benchmark_cache` (
+  `id`              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  `sektor`          VARCHAR(100)    NOT NULL,
+  `skala`           VARCHAR(20)     NOT NULL,
+  `klasifikasi`     VARCHAR(30)     NOT NULL,
+  `avg_skor_total`  DECIMAL(5,2)    NOT NULL,
+  `top_factors`     JSON            NOT NULL,
+  `bottom_factors`  JSON            NOT NULL,
+  `sample_count`    INT UNSIGNED    NOT NULL,
+  `computed_at`     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_benchmark` (`sektor`, `skala`, `klasifikasi`),
+  KEY `idx_sektor` (`sektor`),
+  KEY `idx_computed` (`computed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Cache benchmark anonim untuk AI Consultant';
+
+-- ============================================================
+-- 15. TABEL CONVERSATION_LOG  (riwayat chat AI Consultant)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `conversation_log` (
+  `id`               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `umkm_id`          INT UNSIGNED    NOT NULL,
+  `conversation_id`  CHAR(36)        NOT NULL,
+  `role`             ENUM('user','assistant') NOT NULL,
+  `content`          TEXT            NOT NULL,
+  `tokens_used`      INT UNSIGNED    NOT NULL DEFAULT 0,
+  `created_at`       DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `idx_umkm_conv` (`umkm_id`, `conversation_id`),
+  KEY `idx_created` (`created_at`),
+  CONSTRAINT `fk_conv_umkm` FOREIGN KEY (`umkm_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Log percakapan AI Consultant per UMKM';
+
 SET FOREIGN_KEY_CHECKS = 1;

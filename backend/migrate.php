@@ -110,6 +110,28 @@ try {
         throw new RuntimeException('Incompatible employee owner foreign key.');
     }
 
+    // ── Migration 003: add id_umkm column ──────────────────────
+    $idUmkmColumn = DB::fetchOne('SHOW COLUMNS FROM users LIKE "id_umkm"');
+    if (!$idUmkmColumn) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN id_umkm VARCHAR(20) NULL DEFAULT NULL');
+    }
+    $idUmkmIndex = DB::fetchAll('SHOW INDEX FROM users WHERE Key_name = "idx_id_umkm"');
+    if (!$idUmkmIndex) {
+        $pdo->exec('ALTER TABLE users ADD INDEX idx_id_umkm (id_umkm)');
+    }
+    echo "ID UMKM migration applied and verified.\n";
+
+    // ── Migration 004: invites table (NUSA-XXXXX kode undangan) ──
+    $invitesTable = DB::fetchOne('SHOW TABLES LIKE "invites"');
+    if (!$invitesTable) {
+        $pdo->exec(file_get_contents(__DIR__ . '/migrations/004_invites.sql'));
+    }
+    $inviteCols = array_column(DB::fetchAll('SHOW COLUMNS FROM invites'), 'Field');
+    foreach (['id','owner_id','invite_code','invited_email','status','expires_at','used_at','used_by','created_at'] as $c) {
+        if (!in_array($c, $inviteCols, true)) throw new RuntimeException("Missing invites column: $c");
+    }
+    echo "Invites migration applied and verified.\n";
+
     // Count all owners, including inactive ones, so duplicate names never imply a link.
     $lastId = 0;
     $linked = 0;

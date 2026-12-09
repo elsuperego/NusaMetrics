@@ -1,4 +1,4 @@
-/* ===== AUTH & LANDING — Kokonut-inspired StatUMKM ===== */
+/* ===== AUTH & LANDING — Kokonut-inspired NusaMetrics ===== */
 :root {
   --ink: #000000;
   --ink-2: #0a0a0a;
@@ -523,4 +523,371 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   }
   .ring-value { stroke-dashoffset: unset; }
   .tagline-text .tw { color: #fff; }
+}
+
+
+/* ============================================================
+   NusaMetrics - auth forms (port dari NusaMetrics/css/style.css)
+   Role tabs + mode pill + form per role + invite status
+   ============================================================ */
+
+:root {
+  --nusa-touch: 48px;
+  --nusa-radius: 10px;
+  --nusa-radius-lg: 14px;
+  --nusa-surface: #FFFFFF;
+  --nusa-surface-low: #F8FAFC;
+  --nusa-surface-tint: #F1F5F9;
+  --nusa-border: #E2E8F0;
+  --nusa-border-hover: #CBD5E1;
+  --nusa-ink: #0F172A;
+  --nusa-ink-soft: #475569;
+  --nusa-accent: #2563EB;
+  --nusa-accent-deep: #0051D5;
+  --nusa-accent-soft: #EFF6FF;
+  --nusa-emerald: #0D9488;
+  --nusa-emerald-soft: #F0FDFA;
+  --nusa-emerald-border: #CCFBF1;
+  --nusa-error: #EF4444;
+  --nusa-error-soft: #FEF2F2;
+  --nusa-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ── Panel form auth (aligned with landing visual system & B7 motion) ── */
+@keyframes nusaAuthEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nusaFormFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  background: #ffffff;
+  border: 1px solid #e2e7ff;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(19, 27, 46, 0.06);
+  padding: 28px;
+  animation: nusaAuthEnter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #46464c;
+  text-decoration: none;
+  padding: 6px 10px;
+  margin-left: -10px;
+  border-radius: 8px;
+  transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-back-link:hover { color: #131b2e; background: #f2f3ff; }
+.auth-session-label {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0051d5;
+  background: #f2f3ff;
+  border: 1px solid #e2e7ff;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.auth-card h2 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  color: #131b2e;
+  text-wrap: balance;
+}
+.auth-card-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: #46464c;
+  margin: 0 0 20px;
+  text-wrap: pretty;
+}
+
+/* ── Role tabs (nested radius 14px tray -> 8px button) ───────── */
+.role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 12px;
+  background: #f2f3ff;
+  border: 1px solid #e2e7ff;
+  border-radius: 14px;
+}
+.role-tab {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #46464c;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.role-tab:active { transform: scale(0.98); }
+.role-tab-title { font-size: 14px; font-weight: 600; color: inherit; }
+.role-tab-desc { font-size: 12px; color: #46464c; line-height: 1.35; }
+.role-tab:hover { color: #131b2e; }
+.role-tab.active {
+  background: #ffffff;
+  border-color: #e2e7ff;
+  color: #131b2e;
+  box-shadow: 0 2px 6px rgba(19, 27, 46, 0.06);
+}
+.role-tab.active .role-tab-title { color: #0051d5; }
+
+/* ── Mode pill (Masuk/Daftar segmented bar) ─────────────────── */
+.mode-pill-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  background: #f2f3ff;
+  border: 1px solid #e2e7ff;
+  border-radius: 12px;
+}
+.mode-pill {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #46464c;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mode-pill:active { transform: scale(0.98); }
+.mode-pill:hover { color: #131b2e; }
+.mode-pill.active {
+  background: #161b2a;
+  color: #ffffff;
+}
+
+/* ── Form umum ───────────────────────────────────────────────── */
+.role-view.is-hidden { display: none; }
+.auth-form {
+  display: grid;
+  gap: 16px;
+  animation: nusaFormFade 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.auth-form.is-hidden { display: none; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 600; color: #131b2e; }
+.field label .req { color: #ba1a1a; }
+.field input, .field select {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #c6c6cc;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #131b2e;
+  font-size: 14px;
+  width: 100%;
+  transition:
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.field select {
+  cursor: pointer;
+}
+.field input.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+.field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.field-sub { font-size: 12px; color: #46464c; }
+.field-sub a { color: #0051d5; text-decoration: none; font-weight: 600; }
+.field-sub a:hover { text-decoration: underline; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+
+.form-hint {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #46464c;
+  background: #f2f3ff;
+  border: 1px solid #e2e7ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.form-msg { min-height: 1.4em; font-size: 13.5px; font-weight: 600; margin: 0; }
+.form-msg.ok { color: #0c9488; }
+.form-msg.err { color: #ba1a1a; }
+.form-msg:empty { min-height: 0; }
+
+.form-switch-link { margin: 4px 0 0; font-size: 14px; color: #46464c; text-align: center; }
+.form-switch-link a { color: #0051d5; font-weight: 600; text-decoration: none; }
+.form-switch-link a:hover { text-decoration: underline; }
+
+/* ── Status kode undangan ─────────────────────────────────────── */
+.invite-status {
+  border: 1px solid #e2e7ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  background: #f2f3ff;
+}
+.invite-status.ok { background: #f0fdfa; border-color: #99f6e4; color: #005049; }
+.invite-status.err { background: #fef2f2; border-color: #fecaca; color: #ba1a1a; }
+.invite-status.is-hidden { display: none; }
+.invite-status-line { word-break: break-word; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* ── Form help box ───────────────────────────────────────────── */
+.form-help-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f2f3ff;
+  border: 1px solid #e2e7ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #46464c;
+  margin-top: 14px;
+}
+
+/* ── Tombol utama & focus ring ───────────────────────────────── */
+.nusa-btn {
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  transition:
+    background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nusa-btn:active { transform: scale(0.98); }
+.btn-accent { background: #2563EB; color: #ffffff; }
+.btn-accent:hover { background: #0051d5; transform: translateY(-1px); }
+.btn-accent:disabled { background: #e2e7ff; color: #595e6f; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  background: #ffffff;
+  border-color: #c6c6cc;
+  color: #131b2e;
+}
+.btn-secondary:hover { background: #f2f3ff; }
+
+#auth-page :is(button, a, input, select):focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+/* ── Password toggle, strength meter, prefix & agreement checkbox ── */
+.nusa-pw-wrap { position: relative; display: flex; align-items: center; }
+.nusa-pw-wrap input { padding-right: 46px; }
+.nusa-eye-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: #46464c;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.nusa-eye-btn:hover { background: #f2f3ff; color: #131b2e; }
+.nusa-pw-meter { margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+.nusa-pw-bars { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.nusa-pw-bar { height: 4px; border-radius: 999px; background: #e2e7ff; transition: background-color 300ms ease; }
+.nusa-pw-bar.weak { background: #ba1a1a; }
+.nusa-pw-bar.medium { background: #d97706; }
+.nusa-pw-bar.strong { background: #0c9488; }
+.nusa-pw-label { font-size: 12px; font-weight: 600; color: #46464c; min-width: 52px; text-align: right; }
+.nusa-prefix-wrap {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #c6c6cc;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nusa-prefix-wrap:focus-within { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+.nusa-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #f2f3ff;
+  border-right: 1px solid #e2e7ff;
+  font-size: 14px;
+  font-weight: 600;
+  color: #46464c;
+}
+.nusa-prefix-wrap input { border: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.nusa-check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #46464c; line-height: 1.5; }
+.nusa-check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #2563EB;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+@media (max-width: 540px) {
+  .auth-card { padding: 20px; }
+  .field-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-card, .auth-form { animation: none !important; }
+  .role-tab, .mode-pill, .nusa-btn { transition-duration: 150ms !important; transform: none !important; }
 }

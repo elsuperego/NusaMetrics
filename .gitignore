@@ -1,0 +1,25 @@
+# Environment Variables
+.env
+backend/.env
+.vercel/
+
+# Docker Volumes / Local Database Data
+pg_data/
+n8n_data/
+
+# Dependencies
+node_modules/
+vendor/
+
+# System and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+*.backup
+*.pre-rebrand
+__pycache__/
+nul
+src/js/nul
+env
+tests.zip

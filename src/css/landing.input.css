@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+  }
+  body {
+    overscroll-behavior: none;
+    background: #faf8ff;
+    color: #131b2e;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+}
+
+:root {
+  --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#fitur,
+#cara-kerja,
+#peran,
+#faq,
+#mulai {
+  scroll-margin-top: 96px;
+}
+
+/* Floating navigation active state */
+.spy-link {
+  transition:
+    background-color 300ms var(--ease-weighted),
+    color 300ms var(--ease-weighted),
+    transform 300ms var(--ease-weighted);
+}
+.spy-link.active {
+  background: #e2e7ff;
+  color: #131b2e;
+  font-weight: 600;
+}
+
+/* Hamburger animated two-line toggle */
+.menu-toggle-line {
+  transition:
+    transform 400ms var(--ease-weighted),
+    opacity 300ms var(--ease-weighted);
+  transform-origin: center;
+}
+.menu-open .menu-line-top {
+  transform: translateY(4px) rotate(45deg);
+}
+.menu-open .menu-line-bottom {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* Full-height mobile menu drawer + staggered links */
+.mobile-drawer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition:
+    opacity 400ms var(--ease-weighted),
+    transform 500ms var(--ease-weighted),
+    visibility 400ms var(--ease-weighted);
+}
+.mobile-drawer.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.mobile-drawer-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 450ms var(--ease-weighted),
+    transform 500ms var(--ease-weighted);
+}
+.mobile-drawer.open .mobile-drawer-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Scroll reveal (transform & opacity only, weighted deceleration) */
+.reveal-init {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 700ms var(--ease-weighted),
+    transform 750ms var(--ease-weighted);
+  will-change: transform, opacity;
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.stagger-1 { transition-delay: 80ms; }
+.stagger-2 { transition-delay: 160ms; }
+.stagger-3 { transition-delay: 240ms; }
+.stagger-4 { transition-delay: 320ms; }
+
+/* Tagline word-by-word scroll reveal */
+.tagline-word {
+  display: inline-block;
+  opacity: 0.25;
+  transform: translateY(6px);
+  transition:
+    opacity 480ms var(--ease-weighted),
+    transform 480ms var(--ease-weighted);
+}
+.tagline-word.is-lit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Interactive tabs & cards */
+.nusa-card-interactive {
+  transition:
+    transform 450ms var(--ease-weighted),
+    border-color 300ms var(--ease-weighted),
+    background-color 300ms var(--ease-weighted),
+    box-shadow 450ms var(--ease-weighted);
+}
+.nusa-card-interactive:hover {
+  transform: translateY(-4px);
+}
+.nusa-btn-press {
+  transition:
+    transform 300ms var(--ease-weighted),
+    background-color 300ms var(--ease-weighted),
+    border-color 300ms var(--ease-weighted),
+    color 300ms var(--ease-weighted);
+}
+.nusa-btn-press:active {
+  transform: scale(0.98);
+}
+
+/* Smooth SVG rotation on FAQ summary open */
+details.faq-item[open] summary svg.faq-chevron {
+  transform: rotate(180deg);
+}
+svg.faq-chevron {
+  transition: transform 350ms var(--ease-weighted);
+}
+
+/* Scroll top button entrance */
+.scroll-top-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition:
+    opacity 350ms var(--ease-weighted),
+    transform 400ms var(--ease-weighted),
+    visibility 350ms var(--ease-weighted),
+    background-color 300ms var(--ease-weighted);
+}
+.scroll-top-btn.is-shown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-init {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: opacity 250ms ease !important;
+  }
+  .tagline-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .mobile-drawer,
+  .mobile-drawer-item,
+  .nusa-card-interactive,
+  .scroll-top-btn {
+    transform: none !important;
+    transition-duration: 200ms !important;
+  }
+}
