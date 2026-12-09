@@ -54,7 +54,7 @@
   panel.className = 'ai-panel';
   panel.setAttribute('aria-hidden', 'true');
   panel.style.display = 'none';
-  panel.innerHTML = '<div class="ai-panel-header"><div class="ai-avatar">PB</div><div class="ai-title"><div style="font-weight:700;font-size:15px;color:#FFFFFF">Nusa Asisten</div><div style="font-size:11px;color:#FFFFFF;opacity:0.9">Konsultan Organisasi UMKM</div></div><button type="button" class="ai-close" aria-label="Tutup asisten" onclick="NusaMetricsAI.toggle()">&#215;</button></div><div class="ai-messages" id="ai-messages"></div><div class="ai-input-wrap"><textarea id="ai-input" rows="1" placeholder="Ketik pertanyaan soal UMKM Anda\u2026" aria-label="Ketik pesan ke Nusa Asisten"></textarea><button type="button" class="ai-send" aria-label="Kirim pesan" onclick="NusaMetricsAI.send()">Kirim</button></div>';
+  panel.innerHTML = '<div class="ai-panel-header"><div class="ai-avatar">NA</div><div class="ai-title"><div style="font-weight:700;font-size:15px;color:#FFFFFF">Nusa Asisten</div><div style="font-size:11px;color:#FFFFFF;opacity:0.9">Asisten Data &amp; Konsultan UMKM</div></div><button type="button" class="ai-close" aria-label="Tutup asisten" onclick="NusaMetricsAI.toggle()">&#215;</button></div><div class="ai-messages" id="ai-messages"></div><div class="ai-input-wrap"><textarea id="ai-input" rows="1" placeholder="Tanya skor, tim, atau kondisi UMKM Anda\u2026" aria-label="Ketik pesan ke Nusa Asisten"></textarea><button type="button" class="ai-send" aria-label="Kirim pesan" onclick="NusaMetricsAI.send()">Kirim</button></div>';
 
   // ── Tampilkan/sembunyikan bubble berdasarkan status login ───
   function updateVisibility() {
@@ -122,6 +122,12 @@
   function renderMessages() {
     var container = document.getElementById('ai-messages');
     container.innerHTML = '';
+    if (_messages.length === 0) {
+      _messages.push({
+        role: 'assistant',
+        content: 'Halo! Saya Nusa Asisten. Tanya apa saja tentang profil UMKM Anda, skor kesehatan, faktor yang paling lemah, progres pengisian tim, atau perbandingan dengan sektor sejenis.'
+      });
+    }
     _messages.forEach(function (m) {
       appendMessageUI(m.role, m.content, m.temp);
     });

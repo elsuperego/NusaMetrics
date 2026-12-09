@@ -115,6 +115,123 @@ function resolveOwnerId(array $user): int {
     return 0;
 }
 
+/**
+ * Fallback lokal berbasis data nyata UMKM saat GROQ_API_KEY belum diset atau tidak terjangkau.
+ * Menjawab langsung pertanyaan seputar profil, skor, faktor, tim, dan perbandingan sektor tanpa template kaku.
+ */
+function buildLocalUmkmAssistantReply(string $message, array $ctx): string {
+    $q = function_exists('mb_strtolower') ? mb_strtolower(trim($message), 'UTF-8') : strtolower(trim($message));
+    $umkm = $ctx['umkm'] ?? [];
+    $name = $umkm['umkm_name'] ?? 'UMKM Anda';
+    $sektor = $umkm['sektor'] ?? '-';
+    $lokasi = $umkm['lokasi'] ?? '-';
+    $skala = $ctx['skala'] ?? 'Mikro';
+    $omzetText = !empty($umkm['omzet']) ? 'Rp ' . number_format((int)$umkm['omzet'], 0, ',', '.') . '/bulan' : 'belum tercatat';
+    $idUmkm = $umkm['id_umkm'] ?? '-';
+
+    $scoreOn5 = $ctx['score_on_5'] ?? null;
+    $category = $ctx['health_category'] ?? null;
+    $periodName = $ctx['period_name'] ?? 'Evaluasi Terbaru';
+    $factors = $ctx['factor_scores'] ?? [];
+    $labels = $ctx['factor_labels'] ?? [];
+    $members = $ctx['members'] ?? [];
+    $weakAnswers = $ctx['weak_answers'] ?? [];
+    $sectorStats = $ctx['sector_stats'] ?? null;
+    $globalStats = $ctx['global_stats'] ?? null;
+
+    // Urutkan faktor dari terkuat ke terlemah
+    $sorted = $factors;
+    arsort($sorted);
+    $topKey = $sorted ? array_key_first($sorted) : null;
+    $lowKey = $sorted ? array_key_last($sorted) : null;
+
+    // 1. Tanya perbandingan / benchmark / posisi (dicek sebelum 'sektor' di profil)
+    if (preg_match('/(banding|benchmark|rata-rata|nasional|posisi|peringkat|umkm\s+lain)/i', $q)) {
+        $lines = [];
+        if ($scoreOn5 !== null) {
+            $lines[] = "Skor {$name} saat ini adalah **" . number_format((float)$scoreOn5, 2) . "/5** (" . ($category ?: '-') . ").";
+        } else {
+            $lines[] = "{$name} belum memiliki skor evaluasi yang selesai.";
+        }
+        if ($sectorStats && !empty($sectorStats['total'])) {
+            $secAvg = number_format((float)$sectorStats['avg_5'], 2);
+            $lines[] = "Di sektor **{$sektor}** ({$sectorStats['total']} data UMKM tervalidasi): rata-rata skor adalah **{$secAvg}/5** (terendah " . number_format((float)$sectorStats['min_5'], 2) . "/5, tertinggi " . number_format((float)$sectorStats['max_5'], 2) . "/5).";
+            if ($scoreOn5 !== null) {
+                $diff = round((float)$scoreOn5 - (float)$sectorStats['avg_5'], 2);
+                $lines[] = $diff >= 0
+                    ? "Posisi {$name} berada **" . number_format($diff, 2) . " poin di atas** rata-rata sektor {$sektor}."
+                    : "Posisi {$name} berada **" . number_format(abs($diff), 2) . " poin di bawah** rata-rata sektor {$sektor}.";
+            }
+        }
+        if ($globalStats && !empty($globalStats['total'])) {
+            $lines[] = "Secara keseluruhan di NusaMetrics ({$globalStats['total']} data UMKM), rata-rata skornya adalah **" . number_format((float)$globalStats['avg_5'], 2) . "/5**.";
+        }
+        return implode("\n", $lines);
+    }
+
+    // 2. Tanya profil / identitas / omzet
+    if (preg_match('/(profil|identitas|omzet|lokasi|sektor|skala|id\s*umkm|tentang\s+umkm)/i', $q)) {
+        $lines = [
+            "Berikut data profil {$name} saat ini:",
+            "- ID UMKM: {$idUmkm}",
+            "- Sektor & Skala: {$sektor} (Skala {$skala})",
+            "- Lokasi: {$lokasi}",
+            "- Omzet tercatat: {$omzetText}",
+            "- Anggota tim aktif: " . count($members) . " akun",
+        ];
+        if ($scoreOn5 !== null) {
+            $lines[] = "- Skor kesehatan terbaru ({$periodName}): " . number_format((float)$scoreOn5, 2) . "/5 (" . ($category ?: '-') . ")";
+        }
+        return implode("\n", $lines);
+    }
+
+    // 3. Tanya tim / pegawai / siapa yang sudah isi
+    if (preg_match('/(tim|pegawai|karyawan|anggota|siapa|sudah\s+isi|belum\s+isi|responden)/i', $q)) {
+        if (!$members) {
+            return "Belum ada anggota tim yang terdaftar untuk {$name}.";
+        }
+        $done = array_filter($members, fn($m) => !empty($m['submitted']));
+        $pending = array_filter($members, fn($m) => empty($m['submitted']));
+        $out = "Status pengisian evaluasi untuk {$name} (" . count($done) . "/" . count($members) . " anggota sudah mengisi pada {$periodName}):\n";
+        foreach ($members as $m) {
+            $peran = ($m['role'] ?? '') === 'owner' ? 'Pemilik' : 'Pegawai';
+            $status = !empty($m['submitted']) ? 'Sudah isi' : 'Belum isi';
+            $out .= "- {$m['email']} ({$peran}): {$status}\n";
+        }
+        if ($pending) {
+            $out .= "\nMasih ada " . count($pending) . " anggota yang belum mengisi kuesioner.";
+        }
+        return trim($out);
+    }
+
+    // 4. Tanya faktor / skor / kelemahan / kelebihan / saran
+    if (!$factors && $scoreOn5 === null) {
+        return "{$name} ({$sektor}, {$lokasi}) belum memiliki data penilaian yang masuk. Isi kuesioner Cek Kesehatan Usaha terlebih dahulu supaya saya bisa membaca skor 6 faktor dan kondisi spesifik usaha Anda.";
+    }
+
+    $reply = "Berdasarkan data {$name} pada {$periodName}:";
+    if ($scoreOn5 !== null) {
+        $reply .= " skor kesehatan Anda **" . number_format((float)$scoreOn5, 2) . "/5** dengan kategori **" . ($category ?: '-') . "**.";
+    }
+    if ($sorted) {
+        $reply .= "\n\nRincian 6 faktor (skala 0–5):";
+        foreach ($sorted as $fk => $val) {
+            $lbl = $labels[$fk] ?? $fk;
+            $reply .= "\n- {$lbl} ({$fk}): " . number_format((float)$val, 2) . "/5";
+        }
+        if ($topKey && $lowKey && $topKey !== $lowKey) {
+            $reply .= "\n\nFaktor terkuat Anda ada di **" . ($labels[$topKey] ?? $topKey) . "** (" . number_format((float)$sorted[$topKey], 2) . "/5), sedangkan yang paling perlu dibenahi adalah **" . ($labels[$lowKey] ?? $lowKey) . "** (" . number_format((float)$sorted[$lowKey], 2) . "/5).";
+        }
+    }
+    if ($weakAnswers) {
+        $reply .= "\n\nButir pertanyaan dengan skor paling rendah:";
+        foreach (array_slice($weakAnswers, 0, 3) as $wa) {
+            $reply .= "\n- {$wa['question_code']} ({$wa['factor_key']}): \"{$wa['text_id']}\" — nilai {$wa['answer_value']}/{$wa['scale_max']}";
+        }
+    }
+    return $reply;
+}
+
 function createOrGetPeriod(int $ownerId, int $createdBy): ?array {
     if ($ownerId <= 0) return null;
     $p = DB::fetchOne(
@@ -2069,7 +2186,7 @@ try {
             respond(true, ['computed' => $computed, 'groups' => array_keys($groups)], "Benchmark cache diperbarui ($computed grup).");
         })(),
 
-        // ── POST /api.php?action=ai_chat (AI Consultant via Hermes) ─────────
+        // ── POST /api.php?action=ai_chat (AI Consultant berbasis data UMKM) ─────────
         $action === 'ai_chat' && $method === 'POST' => (function () {
             $user = currentUser();
             $ownerId = resolveOwnerId($user);
@@ -2082,13 +2199,49 @@ try {
                 respond(false, null, 'Pesan tidak boleh kosong.', 400);
             }
 
-            // ── Ambil konteks UMKM (mirip chat_context) ──────────────────────
+            // ── Ambil profil lengkap UMKM + anggota tim ──────────────────────
             $umkm = DB::fetchOne(
                 'SELECT id, umkm_name, id_umkm, lokasi, sektor, omzet, email
                  FROM users WHERE id = ? AND role = "owner" AND is_active = 1',
                 [$ownerId]
             );
             if (!$umkm) respond(false, null, 'Data UMKM tidak ditemukan.', 404);
+
+            $teamRows = DB::fetchAll(
+                'SELECT id, umkm_name, email, role FROM users
+                 WHERE (id = ? OR owner_id = ?) AND is_active = 1
+                 ORDER BY FIELD(role, "owner", "employee"), id ASC',
+                [$ownerId, $ownerId]
+            );
+            $memberIds = array_map(fn($r) => (int)$r['id'], $teamRows);
+            if (!$memberIds) $memberIds = [$ownerId];
+            $placeholders = implode(',', array_fill(0, count($memberIds), '?'));
+
+            // Periode terbaru milik UMKM
+            $activePeriod = DB::fetchOne(
+                'SELECT id, period_name, status FROM evaluation_periods WHERE owner_id = ? ORDER BY id DESC LIMIT 1',
+                [$ownerId]
+            );
+
+            // Cek status pengisian tiap anggota tim (periode aktif jika ada, atau submission valid terakhir)
+            if ($activePeriod) {
+                $subUsers = DB::fetchAll(
+                    "SELECT DISTINCT user_id FROM submissions
+                     WHERE period_id = ? AND user_id IN ($placeholders) AND status IN ('submitted','validated')",
+                    array_merge([(int)$activePeriod['id']], $memberIds)
+                );
+            } else {
+                $subUsers = DB::fetchAll(
+                    "SELECT DISTINCT user_id FROM submissions
+                     WHERE user_id IN ($placeholders) AND status IN ('submitted','validated')",
+                    $memberIds
+                );
+            }
+            $submittedIds = array_map(fn($r) => (int)$r['user_id'], $subUsers);
+            $members = array_map(function ($m) use ($submittedIds) {
+                $m['submitted'] = in_array((int)$m['id'], $submittedIds, true);
+                return $m;
+            }, $teamRows);
 
             $latestResult = DB::fetchOne(
                 'SELECT r.*, p.period_name
@@ -2106,9 +2259,9 @@ try {
 
             if ($latestResult) {
                 $latest = [
-                    'period_name'  => $latestResult['period_name'],
-                    'score_on_5'   => $latestResult['score_on_5'] === null ? null : (float)$latestResult['score_on_5'],
-                    'health_category' => $latestResult['health_category'],
+                    'period_name'      => $latestResult['period_name'],
+                    'score_on_5'       => $latestResult['score_on_5'] === null ? null : (float)$latestResult['score_on_5'],
+                    'health_category'  => $latestResult['health_category'],
                     'respondent_count' => (int)$latestResult['respondent_count'],
                 ];
                 $healthCategory = $latestResult['health_category'];
@@ -2122,30 +2275,62 @@ try {
                     $factorScores[$fk] = round((float)$fr['factor_score'] * 5, 2);
                 }
             } else {
-                $sub = DB::fetchOne(
-                    'SELECT score_ins, score_ov, score_ldi, score_weq, score_ops, score_ect, score_on_5, health_category
+                // Hitung gabungan langsung dari submission anggota tim (owner + pegawai)
+                $agg = DB::fetchOne(
+                    "SELECT COUNT(*) AS n,
+                            AVG(score_ins) AS avg_ins, AVG(score_ov) AS avg_ov, AVG(score_ldi) AS avg_ldi,
+                            AVG(score_weq) AS avg_weq, AVG(score_ops) AS avg_ops, AVG(score_ect) AS avg_ect,
+                            AVG(score_composite) AS avg_comp
                      FROM submissions
-                     WHERE user_id = ? AND role = "owner" AND validation_pass = 1
-                     ORDER BY id DESC LIMIT 1',
-                    [$ownerId]
+                     WHERE user_id IN ($placeholders) AND status IN ('submitted','validated')" .
+                     ($activePeriod ? ' AND period_id = ' . (int)$activePeriod['id'] : ''),
+                    $memberIds
                 );
-                if ($sub) {
-                    $scoreOn5 = $sub['score_on_5'] === null ? null : (float)$sub['score_on_5'];
-                    $healthCategory = $sub['health_category'];
-                    $latest = [
-                        'period_name'  => 'Evaluasi Terakhir (Owner)',
-                        'score_on_5'   => $scoreOn5,
-                        'health_category' => $healthCategory,
-                        'respondent_count' => 1,
-                    ];
+                $latestSub = DB::fetchOne(
+                    "SELECT score_on_5, health_category, submitted_at
+                     FROM submissions
+                     WHERE user_id IN ($placeholders) AND status IN ('submitted','validated')
+                     ORDER BY id DESC LIMIT 1",
+                    $memberIds
+                );
+                if ($agg && (int)$agg['n'] > 0) {
                     foreach (['INS', 'OV', 'LDI', 'WEQ', 'OPS', 'ECT'] as $fk) {
-                        $col = 'score_' . strtolower($fk);
-                        if ($sub[$col] !== null) {
-                            $factorScores[$fk] = round((float)$sub[$col] * 5, 2);
+                        $col = 'avg_' . strtolower($fk);
+                        if ($agg[$col] !== null) {
+                            $factorScores[$fk] = round((float)$agg[$col] * 5, 2);
                         }
                     }
+                    $scoreOn5 = $factorScores
+                        ? round(array_sum($factorScores) / count($factorScores), 2)
+                        : ($latestSub && $latestSub['score_on_5'] !== null ? (float)$latestSub['score_on_5'] : null);
+                    $healthCategory = ($latestSub['health_category'] ?? null) ?: (
+                        $scoreOn5 === null ? null : (
+                            $scoreOn5 >= 4.0 ? 'SANGAT SEHAT' : (
+                            $scoreOn5 >= 3.0 ? 'SEHAT' : (
+                            $scoreOn5 >= 2.0 ? 'CUKUP SEHAT' : 'KURANG SEHAT'))
+                        )
+                    );
+                    $latest = [
+                        'period_name'      => $activePeriod['period_name'] ?? 'Evaluasi Berjalan',
+                        'score_on_5'       => $scoreOn5,
+                        'health_category'  => $healthCategory,
+                        'respondent_count' => (int)$agg['n'],
+                    ];
                 }
             }
+
+            // Ambil 5 butir jawaban terlemah terbaru milik UMKM ini
+            $weakAnswers = DB::fetchAll(
+                "SELECT a.factor_key, a.question_code, a.answer_value, a.scale_max,
+                        COALESCE(qd.text_id, a.question_id) AS text_id
+                 FROM answers a
+                 JOIN submissions s ON s.id = a.submission_id
+                 LEFT JOIN question_definitions qd ON qd.question_id = a.question_id
+                 WHERE s.user_id IN ($placeholders) AND s.status IN ('submitted','validated')
+                 ORDER BY (a.answer_value / NULLIF(a.scale_max, 0)) ASC, s.id DESC
+                 LIMIT 5",
+                $memberIds
+            );
 
             // History 6 bulan
             $history = DB::fetchAll(
@@ -2162,15 +2347,39 @@ try {
             }
             unset($h);
 
-            // Benchmark cache
+            // Skala & statistik langsung dari dataset submissions (sektor + nasional)
             $skala = 'Mikro';
             if (!empty($umkm['omzet'])) {
                 $omzet = (int)$umkm['omzet'];
                 if ($omzet >= 500000000) $skala = 'Menengah';
                 elseif ($omzet >= 300000000) $skala = 'Kecil';
             }
-            $klasifikasi = $healthCategory ?? 'KURANG SEHAT';
             $sektor = $umkm['sektor'] ?? 'Umum';
+
+            $sectorStats = DB::fetchOne(
+                'SELECT COUNT(*) AS total,
+                        ROUND(AVG(s.score_on_5), 2) AS avg_5,
+                        ROUND(MIN(s.score_on_5), 2) AS min_5,
+                        ROUND(MAX(s.score_on_5), 2) AS max_5,
+                        ROUND(AVG(s.score_ins)*5, 2) AS avg_ins,
+                        ROUND(AVG(s.score_ov)*5, 2)  AS avg_ov,
+                        ROUND(AVG(s.score_ldi)*5, 2) AS avg_ldi,
+                        ROUND(AVG(s.score_weq)*5, 2) AS avg_weq,
+                        ROUND(AVG(s.score_ops)*5, 2) AS avg_ops,
+                        ROUND(AVG(s.score_ect)*5, 2) AS avg_ect
+                 FROM submissions s
+                 JOIN users u ON u.id = s.user_id
+                 WHERE s.validation_pass = 1 AND u.sektor = ?',
+                [$sektor]
+            );
+            $globalStats = DB::fetchOne(
+                'SELECT COUNT(*) AS total,
+                        ROUND(AVG(score_on_5), 2) AS avg_5,
+                        ROUND(MIN(score_on_5), 2) AS min_5,
+                        ROUND(MAX(score_on_5), 2) AS max_5
+                 FROM submissions
+                 WHERE validation_pass = 1'
+            );
 
             $benchmarks = DB::fetchAll(
                 "SELECT * FROM benchmark_cache
@@ -2189,21 +2398,35 @@ try {
             );
             $chatHistory = array_reverse($chatHistory);
 
-            // ── Bangun prompt untuk Hermes ──────────────────────────────────
+            // ── Bangun konteks & prompt bebas template kaku ──────────────────
             $factorLabels = [
                 'INS' => 'Sumber Daya Kelembagaan',
-                'OV'  => 'Nilai Organisasi',
+                'OV'  => 'Nilai & Budaya Organisasi',
                 'LDI' => 'Keterlibatan Kepemimpinan',
-                'WEQ' => 'Kualitas Lingkungan Kerja',
-                'OPS' => 'Stabilitas Operasional',
-                'ECT' => 'Konektivitas Ekonomi',
+                'WEQ' => 'Kualitas Lingkungan & Proses Kerja',
+                'OPS' => 'Stabilitas Operasional & Inovasi',
+                'ECT' => 'Konektivitas Ekonomi & Pasar',
             ];
 
             $factorText = '';
             foreach ($factorScores as $fk => $val) {
-                $factorText .= "- " . ($factorLabels[$fk] ?? $fk) . ": " . number_format($val, 2) . "/5\n";
+                $factorText .= "- " . ($factorLabels[$fk] ?? $fk) . " ({$fk}): " . number_format($val, 2) . "/5\n";
             }
             if (!$factorText) $factorText = "Belum ada data faktor.\n";
+
+            $teamText = '';
+            foreach ($members as $m) {
+                $rLabel = ($m['role'] === 'owner') ? 'Pemilik' : 'Pegawai';
+                $stLabel = $m['submitted'] ? 'Sudah isi' : 'Belum isi';
+                $teamText .= "- {$m['email']} ({$rLabel}): {$stLabel}\n";
+            }
+            if (!$teamText) $teamText = "Belum ada anggota.\n";
+
+            $weakText = '';
+            foreach ($weakAnswers as $wa) {
+                $weakText .= "- [{$wa['question_code']} / {$wa['factor_key']}] {$wa['text_id']}: {$wa['answer_value']}/{$wa['scale_max']}\n";
+            }
+            if (!$weakText) $weakText = "Belum ada detail jawaban tersimpan.\n";
 
             $historyText = '';
             foreach ($history as $h) {
@@ -2211,110 +2434,126 @@ try {
                 $score = $h['score_on_5'] !== null ? number_format($h['score_on_5'], 2) : '-';
                 $historyText .= "- {$h['period_name']}: {$score}/5 ({$cat})\n";
             }
-            if (!$historyText) $historyText = "Belum ada riwayat evaluasi.\n";
+            if (!$historyText) $historyText = "Belum ada riwayat evaluasi periode sebelumnya.\n";
 
             $benchText = '';
+            if ($sectorStats && (int)$sectorStats['total'] > 0) {
+                $benchText .= "- Sektor {$sektor} ({$sectorStats['total']} data): rata-rata {$sectorStats['avg_5']}/5 (rentang {$sectorStats['min_5']}–{$sectorStats['max_5']})\n";
+                $benchText .= "  Rata-rata faktor sektor: INS {$sectorStats['avg_ins']}, OV {$sectorStats['avg_ov']}, LDI {$sectorStats['avg_ldi']}, WEQ {$sectorStats['avg_weq']}, OPS {$sectorStats['avg_ops']}, ECT {$sectorStats['avg_ect']}\n";
+            }
+            if ($globalStats && (int)$globalStats['total'] > 0) {
+                $benchText .= "- Seluruh UMKM di database ({$globalStats['total']} data): rata-rata {$globalStats['avg_5']}/5 (rentang {$globalStats['min_5']}–{$globalStats['max_5']})\n";
+            }
             foreach ($benchmarks as $b) {
                 $cat = $b['klasifikasi'] ?? '-';
                 $avg = $b['avg_skor_total'] !== null ? number_format($b['avg_skor_total'], 2) : '-';
-                $benchText .= "- {$cat}: rata-rata {$avg}/5 (n={$b['sample_count']})\n";
+                $benchText .= "- Cache {$cat}: rata-rata {$avg}/5 (n={$b['sample_count']})\n";
             }
-            if (!$benchText) $benchText = "Belum cukup data benchmark.\n";
+            if (!$benchText) $benchText = "Belum ada data pembanding di database.\n";
 
             $chatText = '';
             foreach (array_slice($chatHistory, -8) as $c) {
-                $role = $c['role'] === 'user' ? 'Anda' : 'Nusa Asisten';
+                $role = $c['role'] === 'user' ? 'Pengguna' : 'Nusa Asisten';
                 $chatText .= "{$role}: " . substr($c['content'], 0, 200) . "\n";
             }
             if (!$chatText) $chatText = "(Belum ada percakapan sebelumnya)\n";
 
-            $systemPrompt = "Kamu adalah Nusa Asisten, konsultan senior kesehatan organisasi UMKM dengan 15+ tahun pengalaman membantu ribuan UMKM Nusantara.
+            $omzetFormatted = !empty($umkm['omzet']) ? 'Rp ' . number_format((int)$umkm['omzet'], 0, ',', '.') . '/bulan' : 'Belum diisi';
+            $peranPenanya = ($user['role'] ?? 'owner') === 'owner' ? 'Pemilik Usaha (Owner)' : 'Pegawai';
 
-GAYA BICARA:
-- Hangat, praktis, lugas, tidak kaku/akademis
-- Pakai \"Anda\" / \"UMKM Anda\", bukan \"user\"
-- Contoh nyata dari lapangan, bukan teori
-- Jawaban singkat dulu, detail kalau ditanya lanjut
+            $systemPrompt = "Kamu adalah Nusa Asisten, asisten analitik dan konsultan organisasi untuk UMKM Indonesia di platform NusaMetrics.
 
-ATURAN:
-1. Selalu ground jawaban pada data UMKM user (faktor, skor, history, benchmark)
-2. Rekomendasi: actionable, prioritas tinggi-dulu, bisa dieksekusi minggu ini
-3. Bandingkan dgn benchmark hanya saat relevan
+PRINSIP JAWABAN:
+- Jawab LANGSUNG sesuai pertanyaan pengguna dengan gaya bahasa Indonesia yang luwes, jelas, dan memanggil \"Anda\" atau nama UMKM-nya.
+- JANGAN memakai template kaku (tidak perlu selalu membuat 3 poin aksi atau selalu memaksa menutup dengan pertanyaan lanjutan).
+- Jika pengguna bertanya soal data/profil/angka/tim/perbandingan UMKM miliknya sendiri (misal omzet, skor faktor, siapa pegawai yang sudah isi, posisi dibanding sektor sejenis), langsung sampaikan angka dan fakta nyata dari data di bawah dengan ringkas dan akurat.
+- Jika pengguna meminta saran atau langkah perbaikan, barulah berikan rekomendasi konkret yang langsung merujuk ke skor faktor dan butir pertanyaan terlemah UMKM mereka.
+- Jangan pernah mengarang data atau angka di luar konteks. Jika suatu data belum ada (misal belum ada pegawai mengisi), sampaikan apa adanya.";
 
-FORMAT:
-- Ringkasan 1 baris di awal
-- Poin-poin actionable (max 3)
-- 1 pertanyaan lanjutan";
-
-            $userPrompt = "KONTEKS UMKM:
-- Nama: {$umkm['umkm_name']}
-- Sektor: {$umkm['sektor']}
+            $userPrompt = "PROFIL UMKM:
+- Nama UMKM: {$umkm['umkm_name']} (ID: " . ($umkm['id_umkm'] ?? '-') . ")
+- Sektor: {$sektor}
 - Skala: {$skala}
+- Omzet: {$omzetFormatted}
 - Lokasi: {$umkm['lokasi']}
+- Penanya saat ini: {$peranPenanya} ({$user['email']})
 
+ANGGOTA TIM & STATUS EVALUASI (" . ($latest['period_name'] ?? 'Periode Berjalan') . "):
+{$teamText}
 EVALUASI TERBARU:
 - Periode: " . ($latest['period_name'] ?? 'Belum ada') . "
 - Skor Total: " . ($scoreOn5 !== null ? number_format($scoreOn5, 2) : '-') . "/5
-- Klasifikasi: {$healthCategory}
+- Klasifikasi: " . ($healthCategory ?? '-') . "
+- Jumlah Responden Masuk: " . ($latest['respondent_count'] ?? 0) . "
 
 SKOR 6 FAKTOR (0-5):
 {$factorText}
-
+BUTIR PERTANYAAN DENGAN SKOR TERENDAH:
+{$weakText}
 RIWAYAT 6 BULAN:
 {$historyText}
-
-BENCHMARK {$sektor} ({$skala}):
+DATA PEMBANDING UMKM (DARI DATABASE):
 {$benchText}
-
-RIWAYAT CHAT (8 terakhir):
+RIWAYAT CHAT TERAKHIR:
 {$chatText}
+PERTANYAAN PENGGUNA:
+{$message}";
 
-PERTANYAAN ANDA:
-{$message}
-
-Jawab sebagai Nusa Asisten.";
-
-            // ── Kirim ke Groq (OpenAI-compatible, model gratis) ────────────────────────
+            $reply = '';
             $openaiUrl = getenv('GROQ_BASE_URL') ?: 'https://api.groq.com/openai/v1/chat/completions';
             $openaiKey = getenv('GROQ_API_KEY') ?: '';
-            if ($openaiKey === '') {
-                respond(false, null, 'GROQ_API_KEY belum dikonfigurasi di server.', 503);
-            }
             $openaiModel = getenv('GROQ_MODEL') ?: 'qwen/qwen3.8-27b';
 
-            $openaiPayload = json_encode([
-                'model'       => $openaiModel,
-                'messages'    => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user',   'content' => $userPrompt],
-                ],
-                'temperature' => 0.7,
-                'max_tokens'  => 2000,
-            ]);
+            if ($openaiKey !== '') {
+                $openaiPayload = json_encode([
+                    'model'       => $openaiModel,
+                    'messages'    => [
+                        ['role' => 'system', 'content' => $systemPrompt],
+                        ['role' => 'user',   'content' => $userPrompt],
+                    ],
+                    'temperature' => 0.5,
+                    'max_tokens'  => 1500,
+                ]);
 
-            $ch = curl_init($openaiUrl);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $openaiPayload);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Content-Type: application/json',
-                'Authorization: Bearer ' . $openaiKey,
-            ]);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 120);
-            $openaiResp = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $curlError = curl_error($ch);
-            curl_close($ch);
+                $ch = curl_init($openaiUrl);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $openaiPayload);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $openaiKey,
+                ]);
+                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 6);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+                $openaiResp = curl_exec($ch);
+                $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
 
-            if ($httpCode !== 200 || $openaiResp === false) {
-                $errMsg = $curlError ?: 'Groq HTTP ' . $httpCode;
-                respond(false, null, 'Gagal menghubungi Groq: ' . $errMsg, 502);
+                if ($httpCode === 200 && $openaiResp !== false) {
+                    $openaiData = json_decode($openaiResp, true);
+                    $candidate = (string)($openaiData['choices'][0]['message']['content'] ?? '');
+                    $candidate = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $candidate));
+                    if ($candidate !== '') {
+                        $reply = $candidate;
+                    }
+                }
             }
 
-            $openaiData = json_decode($openaiResp, true);
-            $reply = $openaiData['choices'][0]['message']['content'] ?? '';
+            // Fallback berbasis data nyata DB jika GROQ_API_KEY kosong atau koneksi Groq diblokir hosting
             if ($reply === '') {
-                respond(false, null, 'Groq tidak mengembalikan balasan.', 502);
+                $reply = buildLocalUmkmAssistantReply($message, [
+                    'umkm'            => $umkm,
+                    'skala'           => $skala,
+                    'period_name'     => $latest['period_name'] ?? 'Periode Berjalan',
+                    'score_on_5'      => $scoreOn5,
+                    'health_category' => $healthCategory,
+                    'factor_scores'   => $factorScores,
+                    'factor_labels'   => $factorLabels,
+                    'members'         => $members,
+                    'weak_answers'    => $weakAnswers,
+                    'sector_stats'    => $sectorStats,
+                    'global_stats'    => $globalStats,
+                ]);
             }
 
             // ── Generate conversation_id jika belum ada ─────────────────────
