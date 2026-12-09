@@ -279,18 +279,29 @@ function collectPeriodRecipients(int $ownerId, int $periodId): array {
     return $emails;
 }
 
-function sendEvaluationWebhook(array $payload): array {
-    $ch = curl_init(N8N_WEBHOOK_EVALUATE);
+function postWebhookJson(string $url, string $jsonPayload, int $timeout = 8): array {
+    if ($url === '' || !function_exists('curl_init')) {
+        return ['ok' => false, 'status' => 0, 'error' => 'curl unavailable', 'body' => false];
+    }
+    $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-    curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'ngrok-skip-browser-warning: true',
+    ]);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonPayload);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 4);
+    curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
     $body = curl_exec($ch);
     $err = curl_error($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     return ['ok' => ($err === '' && $code >= 200 && $code < 300), 'status' => $code, 'error' => $err, 'body' => $body];
+}
+
+function sendEvaluationWebhook(array $payload): array {
+    return postWebhookJson(N8N_WEBHOOK_EVALUATE, json_encode($payload), 8);
 }
 
 function calculatePeriodResult(int $periodId, int $ownerId): ?array {
@@ -682,14 +693,7 @@ try {
                 'role'       => $role,
                 'id_umkm'    => $profile['id_umkm'] ?? '',
             ]);
-            $ch = curl_init(N8N_WEBHOOK_REGISTER);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $n8nPayload);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-            curl_exec($ch);
-            curl_close($ch);
+            postWebhookJson(N8N_WEBHOOK_REGISTER, $n8nPayload, 5);
 
             $token = jwtEncode(['user_id'=>$id, 'role'=>$role, 'email'=>$email, 'umkm_name'=>$profile['umkm_name']]);
             respond(true, ['token'=>$token] + $profile, 'Registrasi berhasil.');
@@ -1846,14 +1850,7 @@ try {
                 'expires_at'        => $expiresAt,
                 'magic_link'        => $magicLink,
             ]);
-            $ch = curl_init(N8N_WEBHOOK_INVITE);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $n8nInvitePayload);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-            curl_exec($ch);
-            curl_close($ch);
+            postWebhookJson(N8N_WEBHOOK_INVITE, $n8nInvitePayload, 10);
 
             respond(true, [
                 'id'            => $id,
