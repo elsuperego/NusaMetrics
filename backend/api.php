@@ -488,8 +488,9 @@ try {
                 }
                 $subCols = array_column(DB::fetchAll('SHOW COLUMNS FROM submissions'), 'Field');
                 if (!in_array('period_id', $subCols, true)) $checks['missing'][] = 'submissions.period_id';
+                $existingTables = DB::pdo()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
                 foreach (['invites', 'evaluation_periods', 'notifications', 'conversation_log'] as $tbl) {
-                    if (!DB::fetchOne('SHOW TABLES LIKE ?', [$tbl])) $checks['missing'][] = 'table:' . $tbl;
+                    if (!in_array($tbl, $existingTables, true)) $checks['missing'][] = 'table:' . $tbl;
                 }
                 $checks['schema_ok'] = empty($checks['missing']);
             } catch (Throwable $e) {
