@@ -1,103 +1,63 @@
-# Panduan Deploy Hybrid: Frontend di Vercel + Backend PHP & MySQL di VPS Altare
+# Panduan Deploy NusaMetrics
 
-## 1. Push ke Repo GitHub Milik Sendiri
-Saat ini remote `origin` masih mengarah ke `https://github.com/Andavi-dap/NexaUMKM`.
-Buat repository baru (kosong, tanpa README) di akun GitHub kamu, lalu jalankan di folder project:
+## Opsi A — Hosting Gratis InfinityFree (All-in-One: Frontend + Backend + MySQL)
+InfinityFree memakai proteksi JS Anti-Bot (`__test` cookie), sehingga Frontend & Backend harus ditaruh **di 1 domain InfinityFree yang sama** (tidak dipisah dengan Vercel).
 
-```powershell
-git remote set-url origin https://github.com/USERNAME_KAMU/NAMA_REPO_KAMU.git
-git push -u origin main
+### 1. Siapkan Database di Panel InfinityFree
+1. Buka **Control Panel (VistaPanel) → MySQL Databases** → buat database baru (misal `if0_XXXXXX_nexaumkm`).
+2. Catat **MySQL Hostname** (misal `sql308.infinityfree.com`), **Database Name**, **Username**, dan **Password**.
+3. Buka **phpMyAdmin** untuk database tersebut → tab **Import**:
+   - Import [backend/full_schema_phpmyadmin.sql](backend/full_schema_phpmyadmin.sql) (sudah lengkap termasuk `owner_id`, `id_umkm`, `invites`, `evaluation_periods`, `notifications`).
+   - *(Opsional untuk mengisi 428 data baseline UMKM)*: Import [sql/mysql/01_seed_428.sql](sql/mysql/01_seed_428.sql).
+
+### 2. Upload File ke `htdocs/` (via FileZilla / File Manager)
+Upload folder/file berikut ke dalam `htdocs/` di InfinityFree:
+- `index.html`
+- `src/`
+- `backend/`
+
+> **JANGAN upload** `node_modules/`, `tests/`, `tests.zip`, `references/`, `.git/`, atau file `env` di root.
+
+### 3. Buat `htdocs/backend/.env`
+Di dalam folder `htdocs/backend/`, buat file `.env` berisi:
+```ini
+DB_HOST=sql308.infinityfree.com
+DB_PORT=3306
+DB_NAME=if0_XXXXXX_nexaumkm
+DB_USER=if0_XXXXXX
+DB_PASS=PASSWORD_MYSQL_KAMU
+
+APP_ENV=production
+CORS_ORIGIN=*
+APP_FRONTEND_URL=https://domain-kamu.infinityfreeapp.com/src/html/index.html
+JWT_SECRET=ISI_STRING_ACAK_MINIMAL_32_KARAKTER
+
+# Opsional (Groq AI di free tier InfinityFree tergantung izin outbound curl server)
+GROQ_API_KEY=
+GROQ_MODEL=qwen/qwen3.8-27b
 ```
-
-> Catatan: Jangan commit file `.env`, `backend/.env`, `env`, atau `tests.zip`.
+File `backend/.htaccess` sudah dikonfigurasi untuk memblokir akses langsung ke `.env`, `.sql`, dan folder internal `php/`.
 
 ---
 
-## 2. Deploy Frontend ke Vercel (via GitHub Login)
-1. Buka [vercel.com](https://vercel.com) → **Continue with GitHub** (pakai akun GitHub kamu).
-2. Klik **Add New → Project** → pilih repo GitHub kamu.
-3. Pengaturan Build:
-   - **Framework Preset:** `Other`
-   - **Build Command:** *(kosongkan)*
-   - **Output Directory:** *(kosongkan / `.`)*
-4. Klik **Deploy**.
-   - File `.vercelignore` sudah mengecualikan `backend/`, `sql/`, `env`, dll agar tidak ikut ter-publish ke Vercel.
+## Opsi B — Hybrid: Frontend di Vercel + Backend PHP & MySQL di Alwaysdata / VPS
 
----
+### 1. Deploy Frontend ke Vercel (via GitHub)
+1. Buka [vercel.com](https://vercel.com) → **Continue with GitHub**.
+2. Import repo GitHub kamu → **Framework Preset:** `Other`, biarkan *Build Command* & *Output Directory* kosong → **Deploy**.
+   - File `.vercelignore` otomatis mengecualikan `backend/`, `sql/`, `.env`, dll.
 
-## 3. Setup Backend PHP + MariaDB di VPS Altare (Ubuntu/Debian)
-Masuk ke VPS via SSH, lalu jalankan:
-
-### A. Install Nginx, PHP 8.2, dan MariaDB
+### 2. Setup Backend di Alwaysdata (Gratis, PHP 8 + MySQL + SSH + HTTPS)
+1. Daftar di [alwaysdata.com](https://www.alwaysdata.com/) (Free Plan).
+2. Buat database MySQL di panel **Databases → MySQL**, dan aktifkan **Remote access → SSH**.
+3. Login SSH lalu clone & setup:
 ```bash
-sudo apt update
-sudo apt install -y nginx mariadb-server php8.2-fpm php8.2-mysql php8.2-curl php8.2-mbstring git unzip
-```
-
-### B. Buat Database & Import Skema
-```bash
-sudo mariadb -e "CREATE DATABASE nexaumkm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-sudo mariadb -e "CREATE USER 'nusa_user'@'127.0.0.1' IDENTIFIED BY 'GANTI_PASSWORD_KUAT';"
-sudo mariadb -e "GRANT ALL PRIVILEGES ON nexaumkm.* TO 'nusa_user'@'127.0.0.1'; FLUSH PRIVILEGES;"
-```
-
-Clone repo ke `/var/www/nusametrics`, lalu import SQL & migrasi:
-```bash
-sudo mkdir -p /var/www/nusametrics
-cd /var/www/nusametrics
-sudo git clone https://github.com/USERNAME_KAMU/NAMA_REPO_KAMU.git .
-
+git clone https://github.com/elsuperego/NusaMetrics.git ~/nusametrics
+cd ~/nusametrics
 cp backend/.env.example backend/.env
-nano backend/.env   # isi DB_PASS, JWT_SECRET, CORS_ORIGIN, APP_FRONTEND_URL
-
-mariadb -u nusa_user -p nexaumkm < backend/database.sql
-php backend/migrate.php --database=nexaumkm --apply
+nano backend/.env
+mysql -h mysql-<account>.alwaysdata.net -u <db_user> -p <db_name> < backend/database.sql
+php backend/migrate.php --database=<db_name> --apply
 ```
-
-### C. Konfigurasi Nginx (`/etc/nginx/sites-available/nusametrics-api`)
-```nginx
-server {
-    listen 80;
-    server_name _;
-    root /var/www/nusametrics;
-
-    # Blokir akses langsung ke file sensitif
-    location ~* ^/backend/(\.env|database\.sql|DATA_TRUTH\.md|migrate\.php|php/|migrations/|tests/) {
-        deny all;
-        return 404;
-    }
-
-    location = /backend/api.php {
-        include snippets/fastcgi-php.conf;
-        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
-    }
-
-    location / {
-        return 404;
-    }
-}
-```
-Aktifkan config Nginx:
-```bash
-sudo ln -sf /etc/nginx/sites-available/nusametrics-api /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-### D. Beri HTTPS untuk Backend (Wajib untuk Vercel HTTPS)
-Jika belum punya domain + SSL di VPS, pakai **Cloudflare Tunnel** (gratis, tidak butuh port 80/443 publik):
-- **Mode cepat (URL sementara):**
-  ```bash
-  cloudflared tunnel --url http://127.0.0.1:80
-  ```
-- **Mode permanen:** Buat tunnel di dashboard Cloudflare Zero Trust dengan domain gratis/sendiri → arahkan ke `http://127.0.0.1:80`.
-
-*(Alternatif jika VPS punya IPv4 publik HTTP `http://IP_VPS` tanpa SSL: tambahkan `rewrites` di `vercel.json` agar `/api/backend` di-proxy oleh Vercel ke `http://IP_VPS/backend/api.php`.)*
-
----
-
-## 4. Hubungkan Frontend Vercel ↔ Backend VPS
-Edit `src/js/config.js`:
-```js
-var PROD_API_BASE = 'https://api-tunnel-kamu.trycloudflare.com/backend/api.php';
-```
-Lalu `git add src/js/config.js && git commit -m "chore: set production API URL" && git push` — Vercel akan otomatis redeploy!
+4. Di **Web → Sites → Modify**, atur **Type: PHP** dan **Root directory: `/nusametrics/backend`**.
+5. Isi `PROD_API_BASE` di `src/js/config.js` dengan `https://<account>.alwaysdata.net/api.php`, lalu `git push` agar Vercel otomatis redeploy.

@@ -2,6 +2,19 @@ RewriteEngine On
 RewriteCond %{HTTP:Authorization} ^(.*)
 RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 
+# Blokir akses langsung ke folder internal & file sensitif
+RewriteRule ^(php|migrations|tests)/ - [F,L]
+
+<FilesMatch "^(\.env(\.example)?|database\.sql(\.archive)?|full_schema_phpmyadmin\.sql|migrate\.php|DATA_TRUTH\.md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
 # Allow CORS preflight
 Header always set Access-Control-Allow-Origin "*"
 Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS"
