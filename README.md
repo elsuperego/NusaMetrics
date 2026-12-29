@@ -73,23 +73,23 @@ Di halaman dashboard juga tersedia **Nusa Asisten**, fitur chat analitik yang la
 
 ```text
 .
-|-- index.html                             # Redirect ke src/html/index.html
-|-- src/
-|   |-- html/                              # Landing page dan aplikasi dashboard
-|   |-- css/                               # Stylesheet dan tema NusaMetrics
-|   |-- js/                                # Konfigurasi, API client, auth, form, dashboard, chatbot
-|   `-- assets/                            # Dataset baseline dan panduan pengisian PDF
-|-- backend/
-|   |-- api.php                            # REST API PHP 8+ (PDO MySQL)
-|   |-- php/                               # config.php, db.php, validator.php
-|   |-- full_schema_phpmyadmin.sql         # Skema lengkap siap import di phpMyAdmin
-|   |-- database.sql                       # Skema database utama
-|   |-- migrate.php                        # Script migrasi CLI
-|   `-- migrations/                        # File migrasi inkremental
-|-- sql/                                   # Script inisialisasi dan seed 428 data UMKM
-|-- n8n-workflow-*.json                    # Export workflow n8n (Modul 1-4 + AI Consultant)
-|-- docker-compose.yml                     # Konfigurasi Docker lokal
-`-- DEPLOY.md                              # Panduan deploy (InfinityFree & Vercel/Alwaysdata)
+├── index.html                             # Redirect ke src/html/index.html
+├── src/
+│   ├── html/                              # Landing page dan aplikasi dashboard
+│   ├── css/                               # Stylesheet dan tema NusaMetrics
+│   ├── js/                                # Konfigurasi, API client, auth, form, dashboard, chatbot
+│   └── assets/                            # Dataset baseline dan panduan pengisian PDF
+├── backend/
+│   ├── api.php                            # REST API PHP 8+ (PDO MySQL)
+│   ├── php/                               # config.php, db.php, validator.php
+│   ├── full_schema_phpmyadmin.sql         # Skema lengkap siap import di phpMyAdmin
+│   ├── database.sql                       # Skema database utama
+│   ├── migrate.php                        # Script migrasi CLI
+│   └── migrations/                        # File migrasi inkremental
+├── sql/                                   # Script inisialisasi dan seed 428 data UMKM
+├── n8n-workflow-*.json                    # Export workflow n8n (Modul 1-4 + AI Consultant)
+├── docker-compose.yml                     # Konfigurasi Docker lokal
+└── DEPLOY.md                              # Panduan deploy (InfinityFree & Vercel/Alwaysdata)
 ```
 
 ---
