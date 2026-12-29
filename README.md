@@ -51,7 +51,6 @@ Seluruh workflow n8n sudah diekspor dalam format JSON bersih (tanpa kredensial m
 | Modul 2 | `n8n-workflow-evaluate-hermes.json` | `POST /webhook/evaluate` | Validasi skor, menyusun ringkasan & rekomendasi via Hermes Bridge, lalu kirim laporan HTML ke Gmail |
 | Modul 3 | `n8n-workflow-invite.json` | `POST /webhook/invite-pegawai-v2` | Mengirim kode undangan `NUSA-XXXXX` dan Magic Link pegawai ke Gmail |
 | Modul 4 | `n8n-workflow-reminder-hermes.json` | Jadwal tanggal 1 jam 08.00 | Mengirim pengingat evaluasi bulanan untuk periode yang belum selesai |
-| Bonus | `n8n-workflow-ai-consultant-hermes.json` | `POST /webhook/ai-consultant` | Webhook konsultasi AI berbasis konteks data UMKM dari database |
 
 Di halaman dashboard juga tersedia **Nusa Asisten**, fitur chat analitik yang langsung membaca data profil, progres tim, skor 6 faktor, butir jawaban terendah, serta perbandingan dengan sektor sejenis di MySQL (dengan fallback jawaban berbasis data lokal saat layanan LLM tidak aktif).
 
@@ -87,7 +86,7 @@ Di halaman dashboard juga tersedia **Nusa Asisten**, fitur chat analitik yang la
 │   ├── migrate.php                        # Script migrasi CLI
 │   └── migrations/                        # File migrasi inkremental
 ├── sql/                                   # Script inisialisasi dan seed 428 data UMKM
-├── n8n-workflow-*.json                    # Export workflow n8n (Modul 1-4 + AI Consultant)
+├── n8n-workflow-*.json                    # Export workflow n8n (Modul 1-4)
 ├── docker-compose.yml                     # Konfigurasi Docker lokal
 └── DEPLOY.md                              # Panduan deploy (InfinityFree & Vercel/Alwaysdata)
 ```
