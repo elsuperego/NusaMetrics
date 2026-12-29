@@ -3,7 +3,7 @@
  * StatUMKM — REST API (single-file router)
  *
  * Letakkan file ini di root backend, contoh:
- *   /htdocs/nexaumkm/backend/api.php
+ *   /htdocs/nusametrics/backend/api.php
  *
  * Endpoint yang tersedia:
  *   POST   /api.php?action=register          — daftar akun baru

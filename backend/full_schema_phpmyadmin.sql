@@ -1,5 +1,5 @@
 -- ============================================================
---  NexaUMKM Database Schema
+--  NusaMetrics Database Schema
 --  Engine : MySQL 8.0+ / MariaDB 10.5+
 --  Charset: utf8mb4_unicode_ci
 --
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `idx_users_owner_id` (`owner_id`),
   KEY `idx_id_umkm` (`id_umkm`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Akun pengguna NexaUMKM (owner & pegawai)';
+  COMMENT='Akun pengguna NusaMetrics (owner & pegawai)';
 
 
 -- ============================================================
