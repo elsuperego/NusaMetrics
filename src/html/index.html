@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NusaMetrics – Dashboard Kesehatan Organisasi UMKM</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../css/auth.css?v=20261203-01">
+<link rel="stylesheet" href="../css/main.css?v=20261203-01">
+<link rel="stylesheet" href="../css/theme-nusa.css?v=20261209-14">
+<link rel="stylesheet" href="../css/chat-assistant.css?v=20261209-13">
+</head>
+<body>
+
+<!-- ==================== LANDING PAGE (NusaMetrics design) ==================== -->
+<div id="landing-page" class="active">
+  <iframe src="nexa-landing.html" title="NusaMetrics Landing" class="landing-frame"></iframe>
+</div>
+
+<!-- ==================== AUTH PAGE ==================== -->
+<div id="auth-page" class="auth-wrapper">
+  <!-- Left Panel (aligned with NusaMetrics landing design) -->
+  <div class="auth-left">
+    <a class="auth-brand" href="#beranda" onclick="event.preventDefault();showView('landing')">
+      <span class="auth-brand-badge" aria-hidden="true">N</span>
+      <span class="auth-brand-text">
+        <span class="auth-brand-name">NusaMetrics</span>
+        <span class="auth-brand-sub">UMKM NUSANTARA</span>
+      </span>
+    </a>
+    <div class="auth-brand-pill">
+      <span class="auth-pill-dot" aria-hidden="true"></span>
+      <span>Evaluasi Kesehatan Organisasi UMKM</span>
+    </div>
+    <h1 class="auth-brand-tagline">Pahami kekuatan usaha. Benahi titik lemah bersama tim Anda.</h1>
+    <p class="auth-brand-desc">Ukur kesehatan organisasi lewat enam faktor terstruktur yang memadukan sudut pandang pemilik usaha dan pegawai dalam satu dashboard analisis.</p>
+    <div class="auth-features">
+      <div class="auth-feature">
+        <div class="auth-feature-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <div class="auth-feature-title">Gabungan Pemilik dan Pegawai</div>
+          <div class="auth-feature-desc">Skor gabungan objektif pada skala 0 sampai 5 tanpa bias tunggal.</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="auth-feature-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <div>
+          <div class="auth-feature-title">Profil Faktor dan Rekomendasi</div>
+          <div class="auth-feature-desc">Sorot faktor terkuat serta langkah perbaikan prioritas di dashboard.</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="auth-feature-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        </div>
+        <div>
+          <div class="auth-feature-title">Riwayat Periode dan Laporan PDF</div>
+          <div class="auth-feature-desc">Pantau perubahan skor antarperiode dan unduh ringkasan usaha.</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-left-foot">Gratis untuk pemilik usaha dan tim · Langsung akses dashboard</div>
+  </div>
+  <!-- Right Panel (dynamic form) -->
+  <div class="auth-right">
+    <div id="auth-form-container"></div>
+  </div>
+</div>
+
+<!-- ==================== DASHBOARD APP ==================== -->
+<div id="dashboard-app">
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div class="sidebar-logo" role="link" tabindex="0" title="Kembali ke Home" aria-label="NusaMetrics, kembali ke Home" onclick="navigate('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('home')}">
+      <div class="brand">NusaMetrics</div>
+      <div class="tagline">Ekosistem UMKM yang sehat &amp; terukur</div>
+    </div>
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="navigate('home')" data-page="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        Beranda
+      </button>
+      <button class="nav-item" onclick="navigate('factor')" data-page="factor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        Profil Faktor
+      </button>
+      <button class="nav-item" onclick="navigate('distribution')" data-page="distribution">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Distribusi
+      </button>
+      <button class="nav-item" onclick="navigate('comparison')" data-page="comparison">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        Perbandingan
+      </button>
+      <button class="nav-item" onclick="navigate('umkmrec')" data-page="umkmrec">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        UMKM &amp; Rekomendasi
+      </button>
+      <button class="nav-item" onclick="navigate('umkmsummary')" data-page="umkmsummary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/><path d="M7 4V2m10 2V2"/></svg>
+        Ringkasan UMKM
+      </button>
+      <button class="nav-item" onclick="navigate('formdata')" data-page="formdata">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M3 9V7a2 2 0 0 1 2-2h2"/><path d="M21 9V7a2 2 0 0 0-2-2h-2"/></svg>
+        Formulir Data
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="navigate('profile')" data-page="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        Profil Saya
+      </button>
+      <button class="nav-item" onclick="navigate('help')" data-page="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Bantuan
+      </button>
+      <button class="nav-item" style="color:var(--coral)" onclick="showModal('logoutModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Keluar
+      </button>
+    </div>
+  </nav>
+
+  <!-- Topbar -->
+  <header id="topbar">
+    <button class="hamburger" aria-label="Buka atau tutup menu" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Cari UMKM..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" aria-label="Notifikasi" onclick="navigate('notifications')" data-page="notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge" hidden></span>
+      </button>
+      <div style="position:relative">
+        <button type="button" class="avatar" id="topbarAvatar" aria-haspopup="true" aria-controls="profileDrop" aria-expanded="false" aria-label="Buka menu akun" onclick="toggleDropdown('profileDrop', event)">U</button>
+        <div class="dropdown-menu" id="profileDrop" role="menu" aria-label="Menu akun">
+          <div class="account-menu-head">
+            <div class="account-menu-avatar" id="profileDropInitial">U</div>
+            <div class="account-menu-identity">
+              <strong id="profileDropName">Pengguna</strong>
+              <span id="profileDropEmail">Akun NusaMetrics</span>
+              <small id="profileDropRole">Pemilik UMKM</small>
+            </div>
+          </div>
+          <div class="account-menu-divider"></div>
+          <button type="button" class="account-menu-action" role="menuitem" onclick="closeDropdownMenus();navigate('profile')">
+            <span class="account-menu-icon profile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <span class="account-menu-copy"><strong>Profil Saya</strong><small>Lihat dan kelola informasi akun</small></span>
+            <svg class="account-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button type="button" class="account-menu-action logout-action" role="menuitem" onclick="closeDropdownMenus();showModal('logoutModal')">
+            <span class="account-menu-icon logout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span>
+            <span class="account-menu-copy"><strong>Keluar</strong><small>Akhiri sesi akun Anda</small></span>
+            <svg class="account-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <div class="account-menu-foot">NusaMetrics <span>&bull;</span> Ruang kerja digital UMKM</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN PAGES -->
+  <main id="main">
+    <div id="dashboard-data-status" class="data-status" role="status" aria-live="polite" hidden></div>
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <p id="database-status" class="home-data-status" role="status" aria-live="polite">Memuat data kesehatan UMKM Anda…</p>
+
+      <section class="welcome-bar home-welcome">
+        <div class="home-welcome-copy">
+          <span class="home-eyebrow"><span class="home-eyebrow-dot"></span> RUANG TUMBUH USAHA ANDA</span>
+          <h2>Selamat Datang, <span class="welcome-name">User</span>!</h2>
+          <p id="home-welcome-desc">Pantau kesehatan usaha dan tentukan langkah pengembangan berikutnya.</p>
+        </div>
+        <div class="home-scope-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M15 13v.01M15 16v.01"/></svg>
+          <span id="home-scope-name">UMKM Saya</span>
+        </div>
+      </section>
+
+      <section class="home-identity-grid" aria-label="Ringkasan kesehatan UMKM">
+        <article class="home-info-card home-business-card">
+          <div class="home-info-icon purple"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M15 13v.01M15 16v.01"/></svg></div>
+          <div class="home-info-label">Nama UMKM</div>
+          <div class="home-info-value home-business-value" id="home-umkm-name">Memuat…</div>
+          <div class="home-info-note" id="home-umkm-location">Identitas usaha Anda</div>
+        </article>
+        <article class="home-info-card">
+          <div class="home-info-icon blue"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <div class="home-info-label">Skor Kesehatan</div>
+          <div class="home-info-value" id="home-health-score">- <small>/ 5</small></div>
+          <div class="home-info-note">Hasil evaluasi terbaru</div>
+        </article>
+        <article class="home-info-card">
+          <div class="home-info-icon green"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
+          <div class="home-info-label">Kategori Kesehatan</div>
+          <div class="home-info-value home-category-value" id="home-health-category">Belum dievaluasi</div>
+          <div class="home-info-note">Berdasarkan skor kesehatan</div>
+        </article>
+        <article class="home-info-card">
+          <div class="home-info-icon orange"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <div class="home-info-label">Evaluasi Terakhir</div>
+          <div class="home-info-value home-date-value" id="home-last-evaluation">-</div>
+          <div class="home-info-note">Tanggal hasil evaluasi terbaru</div>
+        </article>
+      </section>
+
+      <section class="home-analysis-grid">
+        <article class="chart-card home-score-panel">
+          <div class="chart-title">Gambaran Kesehatan Usaha</div>
+          <div class="chart-sub">Posisi skor UMKM Anda pada skala 1–5</div>
+          <div class="home-score-chart-wrap">
+            <canvas id="donutChart" aria-label="Grafik skor kesehatan UMKM"></canvas>
+            <div class="donut-center home-score-center"><div class="big" id="donut-total">-</div><div class="small" id="donut-label">SKOR / 5</div></div>
+          </div>
+          <div class="home-score-caption" id="home-score-caption">Hasil evaluasi akan tampil di sini.</div>
+        </article>
+        <article class="chart-card home-factor-panel">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Performa 6 Faktor Kesehatan</div>
+              <div class="chart-sub">Hasil evaluasi gabungan Pemilik dan Karyawan pada UMKM Anda</div>
+            </div>
+            <span class="home-chart-tag">6 FAKTOR</span>
+          </div>
+          <canvas id="barChart" style="margin-top:12px" aria-label="Grafik enam faktor kesehatan UMKM"></canvas>
+        </article>
+      </section>
+
+      <section class="home-insight-card">
+        <div class="home-insight-heading">
+          <div class="home-insight-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></svg></div>
+          <div><h3>Temukan Fokus Pengembangan Usaha</h3><p>Gunakan hasil enam faktor untuk mengenali kekuatan dan menentukan prioritas perbaikan.</p></div>
+        </div>
+        <div class="home-insight-columns">
+          <div class="home-insight-item strength"><span>KEKUATAN UTAMA</span><p id="home-strength-text">Menunggu data evaluasi.</p></div>
+          <div class="home-insight-item priority"><span>PRIORITAS PENGEMBANGAN</span><p id="home-priority-text">Menunggu data evaluasi.</p></div>
+        </div>
+        <div class="home-insight-footer">Pemilik dan Karyawan dapat melihat hasil evaluasi UMKM yang sama. Hak pengelolaan tetap mengikuti peran masing-masing.</div>
+      </section>
+
+      <div class="page-footer">
+        <div>© 2026 NusaMetrics. All rights reserved.</div>
+        <div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a><a class="footer-link" href="#privacy" onclick="event.preventDefault();showModal('privacyModal')">Kebijakan Privasi</a></div>
+      </div>
+    </div>
+    <!-- END HOME -->
+
+    <!-- FACTOR PROFILE PAGE -->
+    <div class="page" id="page-factor">
+      <div class="page-header">
+        <h1>Kenali Profil Usaha Anda</h1>
+        <p>Pahami kekuatan dan ruang perbaikan melalui enam faktor kesehatan usaha.</p>
+      </div>
+      <div class="factor-grid">
+        <div class="spider-card">
+          <div class="chart-title">Peta Kesehatan Usaha</div>
+          <div class="chart-sub">PERBANDINGAN SKOR ENAM FAKTOR PADA SKALA 1-5</div>
+          <div class="spider-chart-wrap"><canvas id="spiderChart"></canvas></div>
+          <div class="spider-legend-note">Garis putus-putus menunjukkan titik tengah skala (2,5).</div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12px;color:var(--nusa-ink-soft)">
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--nusa-accent);display:inline-block"></span>Skor Aktual</span>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#94A3B8;display:inline-block"></span>Titik Tengah Skala (2,5)</span>
+          </div>
+        </div>
+        <div class="factor-cards">
+          <div class="factor-card">
+            <div class="factor-card-header"><div class="factor-icon" style="background:#FEE2E2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><span class="factor-badge">--</span></div>
+            <div class="factor-name">Sumber Daya (INS)</div>
+            <div class="factor-score">--<span> / 5.0</span></div>
+            <div class="factor-dev">Menunggu evaluasi</div>
+            <div class="factor-progress" aria-label="Posisi skor Sumber Daya pada skala 0 sampai 5"><span class="factor-progress-fill" data-factor-progress="ins"></span></div>
+          </div>
+          <div class="factor-card">
+            <div class="factor-card-header"><div class="factor-icon" style="background:#CCFBF1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div><span class="factor-badge">--</span></div>
+            <div class="factor-name">Kepemimpinan (LDI)</div>
+            <div class="factor-score">--<span> / 5.0</span></div>
+            <div class="factor-dev">Menunggu evaluasi</div>
+            <div class="factor-progress" aria-label="Posisi skor Kepemimpinan pada skala 0 sampai 5"><span class="factor-progress-fill" data-factor-progress="ldi"></span></div>
+          </div>
+          <div class="factor-card">
+            <div class="factor-card-header"><div class="factor-icon" style="background:#DBEAFE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><span class="factor-badge">--</span></div>
+            <div class="factor-name">Proses (WEQ)</div>
+            <div class="factor-score">--<span> / 5.0</span></div>
+            <div class="factor-dev">Menunggu evaluasi</div>
+            <div class="factor-progress" aria-label="Posisi skor Proses pada skala 0 sampai 5"><span class="factor-progress-fill" data-factor-progress="weq"></span></div>
+          </div>
+          <div class="factor-card">
+            <div class="factor-card-header"><div class="factor-icon" style="background:#EFF6FF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div><span class="factor-badge">--</span></div>
+            <div class="factor-name">Budaya (OV)</div>
+            <div class="factor-score">--<span> / 5.0</span></div>
+            <div class="factor-dev">Menunggu evaluasi</div>
+            <div class="factor-progress" aria-label="Posisi skor Budaya pada skala 0 sampai 5"><span class="factor-progress-fill" data-factor-progress="ov"></span></div>
+          </div>
+          <div class="factor-card">
+            <div class="factor-card-header"><div class="factor-icon" style="background:#FEF3C7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><span class="factor-badge">--</span></div>
+            <div class="factor-name">Inovasi &amp; Operasional (OPS)</div>
+            <div class="factor-score">--<span> / 5.0</span></div>
+            <div class="factor-dev">Menunggu evaluasi</div>
+            <div class="factor-progress" aria-label="Posisi skor Operasional pada skala 0 sampai 5"><span class="factor-progress-fill" data-factor-progress="ops"></span></div>
+          </div>
+          <div class="factor-card">
+            <div class="factor-card-header"><div class="factor-icon" style="background:#FEE2E2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><span class="factor-badge">--</span></div>
+            <div class="factor-name">Eksternal (ECT)</div>
+            <div class="factor-score">--<span> / 5.0</span></div>
+            <div class="factor-dev">Menunggu evaluasi</div>
+            <div class="factor-progress" aria-label="Posisi skor Eksternal pada skala 0 sampai 5"><span class="factor-progress-fill" data-factor-progress="ect"></span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="card">
+          <div class="chart-title" style="margin-bottom:16px">Ringkasan Eksekutif</div>
+          <div class="exec-grid">
+            <div>
+              <p class="exec-text" id="factor-exec-text">Ringkasan akan disusun berdasarkan skor enam faktor yang berhasil dimuat dari evaluasi periode aktif.</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px">
+                <div class="priority-box"><div class="priority-label">PRIORITAS PERBAIKAN</div><div class="priority-text" id="factor-priority-text">Menunggu data evaluasi.</div></div>
+                <div class="strength-box"><div class="strength-label">KEKUATAN UTAMA</div><div class="strength-text" id="factor-strength-text">Menunggu data evaluasi.</div></div>
+              </div>
+            </div>
+            <div class="consult-card">
+              <div class="consult-title">Butuh Pendampingan Usaha?</div>
+              <div class="consult-text">Diskusikan hasil evaluasi kesehatan usaha Anda bersama tim pendamping NusaMetrics untuk menyusun rencana perbaikan.</div>
+              <button type="button" class="btn-consult" onclick="window.open('https://wa.me/6281953203518?text=Halo%2C%20saya%20ingin%20konsultasi%20mengenai%20kesehatan%20UMKM%20saya.','_blank')">Hubungi Konsultan via WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer"><div>&copy; 2026 NusaMetrics. All rights reserved.</div><div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a><a class="footer-link" href="#privacy" onclick="event.preventDefault();showModal('privacyModal')">Kebijakan Privasi</a></div></div>
+    </div>
+    <!-- END FACTOR -->
+
+    <!-- DISTRIBUTION PAGE -->
+    <div class="page" id="page-distribution">
+      <div class="welcome-bar">
+        <div><h2>Selamat Datang, <span class="welcome-name">User</span>!</h2><p>Sebaran skor kesehatan UMKM Anda.</p></div>
+      </div>
+      <div id="dist-scope-notice" class="card" style="padding:14px 16px;background:var(--nusa-accent-soft, #EFF6FF);border:1px solid var(--nusa-accent-line, #BFDBFE);color:var(--nusa-accent-deep, #1D4ED8);font-size:14px;line-height:1.55;margin-bottom:12px" hidden>
+        <strong>Analisis antar-UMKM.</strong> Box-plot, outlier, dan distribusi sektor dihitung dari seluruh UMKM. Untuk akun pemilik/pegawai, fokus ke <b>Beranda</b> dan <b>Profil Faktor</b>.
+      </div>
+      <div class="dist-grid">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="distribution-toolbar" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+              <div>
+                <div class="chart-title">Frekuensi Distribusi Skor</div>
+                <div class="chart-sub">Sebaran skor dari hasil penilaian</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <span style="background:color-mix(in srgb, var(--sky) 12%, var(--ink-2));color:var(--sky);border:1px solid var(--line);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px" id="dist-populasi">Populasi: --</span>
+                <span style="background:color-mix(in srgb, var(--lime) 12%, var(--ink-2));color:var(--lime);border:1px solid var(--line);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px" id="dist-mean">μ: --</span>
+              </div>
+            </div>
+            <canvas id="histChart" height="160"></canvas>
+          </div>
+          <div class="box-card">
+            <div class="box-header">
+              <div><div class="chart-title">Box-and-Whisker Summary</div><div class="chart-sub">Kalkulasi Quartil &amp; Median Nilai Klinis</div></div>
+              <div style="text-align:right"><div class="median-score" id="bw-median-score">--</div><div class="median-label">MEDIAN SCORE</div></div>
+            </div>
+            <div class="boxplot-wrap">
+              <div class="boxplot-line"></div>
+              <div class="boxplot-box"></div>
+              <div class="boxplot-median"></div>
+
+            </div>
+            <div class="quartile-grid">
+              <div class="quartile-item"><div class="quartile-label">Q1</div><div class="quartile-val" id="bw-q1">--</div></div>
+              <div class="quartile-item"><div class="quartile-label">Q2 (Median)</div><div class="quartile-val primary" id="bw-q2">--</div></div>
+              <div class="quartile-item"><div class="quartile-label">Q3</div><div class="quartile-val" id="bw-q3">--</div></div>
+              <div class="quartile-item"><div class="quartile-label">IQR Range</div><div class="quartile-val" id="bw-iqr">--</div></div>
+            </div>
+          </div>
+          <div class="insight-grid">
+            <div id="distribution-insight" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+        <div>
+          <div class="outlier-card">
+            <div class="outlier-header">
+              <div class="outlier-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div>
+              <div><div id="outlier-count-title" style="font-size:13px;font-weight:700;color:var(--paper)">Data Outlier (--)</div><div style="font-size:11px;color:var(--mute)">Responden deviasi skor &gt; 2.5 SD</div></div>
+            </div>
+            <table class="outlier-table">
+              <thead><tr><th>ID UMKM</th><th style="text-align:right">Z-SCORE</th></tr></thead>
+              <tbody id="outlier-tbody">
+
+              </tbody>
+            </table>
+            <button class="btn-dark" style="margin-top:16px" onclick="exportOutliers()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Ekspor outlier (CSV)
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer"><div>© 2026 NusaMetrics. All rights reserved.</div><div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a></div></div>
+    </div>
+    <!-- END DISTRIBUTION -->
+
+    <!-- COMPARISON PAGE -->
+    <div class="page" id="page-comparison">
+      <div class="welcome-bar">
+        <div><h2>Selamat Datang, <span class="welcome-name">User</span>!</h2><p>Skor kesehatan UMKM Anda vs rata-rata.</p></div>
+      </div>
+      <div id="comp-scope-notice" class="card" style="padding:14px 16px;background:var(--nusa-accent-soft, #EFF6FF);border:1px solid var(--nusa-accent-line, #BFDBFE);color:var(--nusa-accent-deep, #1D4ED8);font-size:14px;line-height:1.55;margin-bottom:12px" hidden>
+        <strong>Perbandingan antar-UMKM.</strong> Peringkat dan disparitas dihitung dari seluruh UMKM. Untuk akun pemilik/pegawai, skor Anda tampil sebagai titik referensi.
+      </div>
+      <div class="page-header-row" style="margin-bottom:16px">
+        <div class="page-header" style="margin-bottom:0"><h1>Perbandingan Data NusaScore</h1><p>Analisis komprehensif performa klinis UMKM berdasarkan indikator kesehatan operasional.</p></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span id="comparison-updated" style="font-size:12px;color:var(--mute)">--</span>
+          <button class="btn-export" onclick="exportData()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export Data</button>
+        </div>
+      </div>
+      <div class="comparison-grid">
+        <div class="factor-bar-card">
+          <div class="factor-row">
+            <div class="factor-row-header"><div><div class="factor-row-name">Sumber Daya / INS (Institutional Resources)</div><div class="factor-row-sub">METABOLIC FACTOR</div></div><div class="factor-row-score red">--</div></div>
+            <div class="realization-label">Skor<span style="float:right;color:var(--mute)">Skala maksimum: 5</span></div>
+            <div class="bar-track"><div class="bar-fill red" style="width:0"></div></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-row-header"><div><div class="factor-row-name">Kepemimpinan / LDI (Leadership)</div><div class="factor-row-sub">CULTURE FACTOR</div></div><div class="factor-row-score">--</div></div>
+            <div class="realization-label">Skor<span style="float:right;color:var(--mute)">Skala maksimum: 5</span></div>
+            <div class="bar-track"><div class="bar-fill blue" style="width:0"></div></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-row-header"><div><div class="factor-row-name">Proses / WEQ (Work Environment Quality)</div><div class="factor-row-sub">STRUCTURAL FACTOR</div></div><div class="factor-row-score">--</div></div>
+            <div class="realization-label">Skor<span style="float:right;color:var(--mute)">Skala maksimum: 5</span></div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:0"></div></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-row-header"><div><div class="factor-row-name">Budaya / OV (Organizational Values)</div><div class="factor-row-sub">STRATEGIC FACTOR</div></div><div class="factor-row-score">--</div></div>
+            <div class="realization-label">Skor<span style="float:right;color:var(--mute)">Skala maksimum: 5</span></div>
+            <div class="bar-track"><div class="bar-fill teal" style="width:0"></div></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-row-header"><div><div class="factor-row-name">Inovasi / OPS (Operational Stability)</div><div class="factor-row-sub">EXECUTION FACTOR</div></div><div class="factor-row-score">--</div></div>
+            <div class="realization-label">Skor<span style="float:right;color:var(--mute)">Skala maksimum: 5</span></div>
+            <div class="bar-track"><div class="bar-fill blue" style="width:0"></div></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-row-header"><div><div class="factor-row-name">Eksternal / ECT (Economic Connectivity)</div><div class="factor-row-sub">MARKET FACTOR</div></div><div class="factor-row-score red">--</div></div>
+            <div class="realization-label">Skor<span style="float:right;color:var(--mute)">Skala maksimum: 5</span></div>
+            <div class="bar-track"><div class="bar-fill red" style="width:0"></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="performer-card">
+            <div class="performer-badge badge-top">SKOR TERTINGGI</div>
+            <div class="performer-id" id="comp-top-id">--</div>
+            <div class="performer-score" id="comp-top-score">--<span> / 5.00</span></div>
+            <div class="performer-status status-excellent" id="comp-top-status">--</div>
+          </div>
+          <div class="performer-card" style="border:1px solid var(--line)">
+            <div class="performer-badge badge-critical-action">SKOR TERENDAH</div>
+            <div class="performer-id" id="comp-crit-id">--</div>
+            <div class="performer-score" id="comp-crit-score">--<span> / 5.00</span></div>
+            <div class="performer-status status-intervention" id="comp-crit-status">--</div>
+          </div>
+          <div class="gap-card">
+            <div class="gap-title">Analisis Kesenjangan (Gap Analysis)</div>
+            <div class="gap-avg-label">Rata-rata hasil penilaian</div>
+            <div class="gap-avg-val" id="comp-gap-avg">--</div>
+            <div class="gap-bar-track"><div class="gap-bar-fill" id="comp-gap-bar"></div></div>
+            <div class="gap-text" id="comp-gap-text">Belum ada hasil penilaian.</div>
+          </div>
+        </div>
+      </div>
+      <section class="dist-sektor sector-section" aria-labelledby="sector-heading">
+        <h3 class="chart-title" id="sector-heading">Distribusi sektor</h3>
+        <div id="sector-distribution" role="status" aria-live="polite"></div>
+      </section>
+      <div class="page-footer"><div>© 2026 NusaMetrics. All rights reserved.</div><div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a></div></div>
+    </div>
+    <!-- END COMPARISON -->
+
+    <!-- UMKM & RECOMMENDATIONS PAGE -->
+    <div class="page" id="page-umkmrec">
+      <section class="umkm-hero">
+        <div class="umkm-hero-copy">
+          <span class="umkm-eyebrow">NUSAMETRICS / PUSAT ANALISIS</span>
+          <h1>Kinerja <span>&amp; Rekomendasi UMKM</span></h1>
+          <p>Pantau kondisi usaha, bandingkan hasil evaluasi, dan tentukan prioritas pengembangan berdasarkan data.</p>
+        </div>
+        <div class="umkm-hero-actions">
+          <button type="button" class="btn-secondary" id="filterSectorBtn" onclick="toggleDropdown('filterDrop', event)" aria-haspopup="true" aria-controls="filterDrop" aria-expanded="false">Filter sektor <span aria-hidden="true">&#9662;</span></button>
+          <div class="dropdown-menu" id="filterDrop" role="menu" aria-label="Filter sektor" style="display:none">
+            <div style="padding:8px 10px 10px;border-bottom:1px solid #E2E8F0;margin-bottom:6px">
+              <div style="font-size:10px;font-weight:800;letter-spacing:.9px;color:var(--nusa-accent-deep, #2563EB)">FILTER DATA</div>
+              <div style="font-size:13px;font-weight:700;color:#0F172A;margin-top:2px">Pilih sektor usaha</div>
+              <div style="font-size:11px;color:#64748B;margin-top:2px">Tampilkan UMKM berdasarkan kategori</div>
+            </div>
+            <button type="button" class="dropdown-item selected" data-sector="semua" role="menuitemradio" aria-checked="true" onclick="filterUmkmTable('semua')">
+              <span>Semua sektor</span>
+              <span class="filter-check">&#10003;</span>
+            </button>
+            <button type="button" class="dropdown-item" data-sector="Makanan & Minuman" role="menuitemradio" aria-checked="false" onclick="filterUmkmTable('Makanan & Minuman')">
+              <span>Makanan &amp; Minuman</span>
+              <span class="filter-check"></span>
+            </button>
+            <button type="button" class="dropdown-item" data-sector="Fashion" role="menuitemradio" aria-checked="false" onclick="filterUmkmTable('Fashion')">
+              <span>Fashion</span>
+              <span class="filter-check"></span>
+            </button>
+            <button type="button" class="dropdown-item" data-sector="Grosir & Retail" role="menuitemradio" aria-checked="false" onclick="filterUmkmTable('Grosir & Retail')">
+              <span>Grosir &amp; Retail</span>
+              <span class="filter-check"></span>
+            </button>
+          </div>
+          <button type="button" class="btn-primary" onclick="navigate('formdata')">+ Evaluasi Baru</button>
+        </div>
+      </section>
+
+      <section class="umkm-kpi-grid" aria-label="Ringkasan performa UMKM">
+        <article class="umkm-kpi-card kpi-blue"><div class="umkm-kpi-top"><span>Total UMKM</span><span class="umkm-kpi-icon">#</span></div><strong id="insight-total">0</strong><small>Evaluasi yang tercatat</small></article>
+        <article class="umkm-kpi-card kpi-green"><div class="umkm-kpi-top"><span>Rata-rata skor</span><span class="umkm-kpi-icon">&uarr;</span></div><strong id="insight-average">0<span>/5</span></strong><small>Rata-rata skor kesehatan</small></article>
+        <article class="umkm-kpi-card kpi-navy"><div class="umkm-kpi-top"><span>Kategori sangat baik</span><span class="umkm-kpi-icon">&#10003;</span></div><strong id="insight-excellent">0</strong><small>UMKM dengan skor &ge; 4,00</small></article>
+        <article class="umkm-kpi-card kpi-orange"><div class="umkm-kpi-top"><span>Perlu perhatian</span><span class="umkm-kpi-icon">!</span></div><strong id="insight-attention">0</strong><small>UMKM dengan skor di bawah 3,50</small></article>
+      </section>
+
+      <section class="umkm-insight-grid">
+        <article class="umkm-panel umkm-chart-panel">
+          <div class="umkm-panel-heading"><div><span class="umkm-section-kicker">PERBANDINGAN</span><h2>Peringkat kesehatan UMKM</h2><p>Urutan berdasarkan skor evaluasi terbaru, skala 0-5.</p></div><span class="umkm-panel-tag">5 Teratas</span></div>
+          <div id="umkm-score-chart" class="umkm-score-chart"><div class="umkm-empty-state">Grafik akan muncul setelah data evaluasi dimuat.</div></div>
+          <div class="umkm-chart-foot"><span><i class="legend-pill"></i> Skor kesehatan</span><span>Semakin panjang batang, semakin tinggi skor</span></div>
+        </article>
+        <article class="umkm-panel umkm-recommend-panel">
+          <div class="umkm-panel-heading"><div><span class="umkm-section-kicker">TINDAKAN PRIORITAS</span><h2>Rekomendasi utama</h2><p>Fokus pada UMKM dengan skor terendah.</p></div><span class="umkm-alert-icon">!</span></div>
+          <div id="umkm-priority-list" class="umkm-priority-list"><div class="umkm-empty-state">Menunggu data evaluasi.</div></div>
+          <div class="umkm-recommend-note">Rekomendasi bersifat indikatif dan mengikuti hasil evaluasi yang tersedia.</div>
+        </article>
+      </section>
+
+      <section class="umkm-table-section">
+        <div class="umkm-table-heading">
+          <div><span class="umkm-section-kicker">DATABASE USAHA</span><h2>Daftar seluruh UMKM</h2><p id="rec-count-label">Menampilkan data evaluasi terbaru.</p></div>
+          <div class="umkm-table-tools">
+            <label class="umkm-search">
+              <span aria-hidden="true">&#128269;</span>
+              <input id="umkm-local-search" type="search" placeholder="Cari nama, lokasi, sektor..." oninput="handleSearch(this.value)">
+            </label>
+            <button type="button" class="btn-secondary" onclick="toggleSkorSort()">Urutkan skor</button>
+            <button type="button" class="btn-secondary" onclick="exportUmkmCsv()">Ekspor CSV</button>
+          </div>
+        </div>
+        <div class="umkm-table-card">
+          <div class="umkm-table-scroll">
+            <table class="data-table umkm-modern-table">
+              <thead><tr><th>PERINGKAT</th><th>NAMA UMKM</th><th>PROVINSI / LOKASI</th><th>SEKTOR</th><th>RESPONDEN</th><th onclick="toggleSkorSort()" style="cursor:pointer;user-select:none" title="Klik untuk membalik urutan">SKOR KESEHATAN <span id="skorSortIcon">&darr;</span></th><th>FAKTOR UTAMA</th><th>REKOMENDASI</th></tr></thead>
+              <tbody id="umkmTableBody"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--nusa-muted)">Memuat data...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="umkmrec-pagination"><div class="pagination-info" id="paginationInfo">Halaman 1</div><div class="pagination-btns" id="paginationBtns"></div></div>
+        </div>
+      </section>
+      <div class="page-footer"><div>&copy; 2026 NusaMetrics. All rights reserved.</div><div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a><a class="footer-link" href="#privacy" onclick="event.preventDefault();showModal('privacyModal')">Kebijakan Privasi</a></div></div>
+    </div>
+    <!-- END UMKM & REC -->
+
+    <!-- RINGKASAN UMKM PAGE -->
+    <div class="page" id="page-umkmsummary">
+      <div class="page-header">
+        <h1>Ringkasan Evaluasi UMKM</h1>
+        <p>Akumulasi penilaian Pemilik dan Karyawan dalam satu UMKM.</p>
+      </div>
+      <div id="umkm-summary-content" aria-live="polite" aria-busy="true">
+        <div class="summary-loading-state" role="status">
+          <span class="summary-loading-spinner" aria-hidden="true"></span>
+          <span><strong>Menyiapkan ringkasan evaluasi</strong><small>Mengambil profil UMKM dan hasil penilaian terbaru…</small></span>
+        </div>
+      </div>
+      <div class="page-footer">
+        <div>© 2026 NusaMetrics. All rights reserved.</div>
+        <div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a></div>
+      </div>
+    </div>
+    <!-- END RINGKASAN UMKM -->
+
+    <!-- FORM DATA PAGE -->
+    <div class="page" id="page-formdata">
+      <div class="page-header">
+        <h1>Evaluasi Kesehatan Usaha</h1>
+        <p id="formSubtitle">Penilaian 6 Faktor NusaMetrics: lengkapi semua bagian untuk mendapatkan skor akurat.</p>
+      </div>
+      <div class="form-grid" id="formGridWrap">
+        <div class="form-main" id="formMainContent">
+          <!-- Sections injected by JS -->
+        </div>
+        <div id="formSidePanel">
+          <div class="live-calc">
+            <div class="live-badge">LIVE CALCULATION</div>
+            <div id="calcRows"></div>
+            <div class="health-category" id="healthCatBox">
+              <div class="health-cat-label" id="healthCatLabel">KATEGORI SEMENTARA</div>
+              <div class="health-cat-val" id="health-cat">--</div>
+              <div class="health-cat-sub" id="health-sub"></div>
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" id="btnSaveEval" onclick="saveEvaluasi()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Simpan Evaluasi
+            </button>
+            <button type="button" class="btn-secondary" style="width:100%;justify-content:center" id="btnPreviewEval" onclick="openPreviewModal()">Pratinjau Draft</button>
+          </div>
+          <div class="guide-card">
+            <div class="guide-title">Panduan Pengisian</div>
+            <div class="guide-text">Isi penilaian sesuai kondisi UMKM Anda saat ini. Baca panduan untuk memahami setiap indikator.</div>
+            <a class="guide-link" href="../assets/Panduan_Pengisian_NusaScore.pdf" download="Panduan_Pengisian_NusaMetrics.pdf" onclick="showToast('Mengunduh panduan PDF...','success')">UNDUH PANDUAN PDF &#8599;</a>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer"><div>&copy; 2026 NusaMetrics. All rights reserved.</div><div class="footer-links"><a class="footer-link" href="#page-help" onclick="event.preventDefault();navigate('help')">Pusat Bantuan</a><a class="footer-link" href="#privacy" onclick="event.preventDefault();showModal('privacyModal')">Kebijakan Privasi</a></div></div>
+    </div>
+
+    <!-- NOTIFICATIONS PAGE -->
+    <div class="page" id="page-notifications" style="background:var(--ink-2); padding:32px; min-height: calc(100vh - 56px);">
+      <div class="notif-header">
+        <h2>
+          <button class="back-btn" aria-label="Kembali ke Home" onclick="navigate('home')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          Pusat Notifikasi
+        </h2>
+        <div class="notif-actions">
+
+          <div class="notif-avatar" id="notifAvatar">U</div>
+        </div>
+      </div>
+
+      <div class="notif-hero-grid">
+        <div class="notif-welcome-card">
+          <h3 id="notif-halo">Halo, User!</h3>
+          <p><span id="notif-badge-count-text">0</span> notifikasi belum dibaca.</p>
+          <div class="notif-badge-big">
+            <div class="num" id="notif-badge-num">0</div>
+            <div class="lbl">PESAN BARU</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="notif-list-header">
+        <h4>TERBARU</h4>
+        <button type="button" class="mark-all" id="markNotificationsRead" onclick="markNotificationsRead()">Tandai semua dibaca</button>
+      </div>
+
+      <div class="notif-items" id="notif-list-container" role="status" aria-live="polite"></div>
+
+
+    </div>
+
+    <!-- HELP PAGE -->
+    <div class="page" id="page-help">
+      <style>
+        #page-help{--hp-ink:#0F172A;--hp-mute:#475569;--hp-line:#E2E8F0;--hp-pri:var(--nusa-solid-accent, var(--nusa-accent, #2563EB));--hp-pri-d:var(--nusa-accent-deep, #0051D5);--hp-soft:var(--nusa-accent-soft, #EFF6FF);--hp-border:var(--nusa-accent-line, #93C5FD)}
+        #page-help .hp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+        #page-help .hp-top h2{color:var(--hp-ink)!important;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;margin:0}
+        #page-help .hp-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--hp-pri);color:#fff;font-weight:800;font-size:15px}
+        #page-help .hp-hero{position:relative;overflow:hidden;border-radius:20px;padding:38px 38px 34px;color:#fff;background:linear-gradient(120deg,var(--nusa-hero-start, #0F172A) 0%,var(--nusa-hero-mid, #1E3A8A) 55%,var(--nusa-accent, #2563EB) 100%)}
+        #page-help .hp-hero::before,#page-help .hp-hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+        #page-help .hp-hero::before{width:280px;height:280px;right:-70px;top:-110px}
+        #page-help .hp-hero::after{width:160px;height:160px;right:150px;bottom:-90px}
+        #page-help .hp-eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.4px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.15);margin-bottom:14px}
+        #page-help .hp-hero h1{color:#fff!important;position:relative;font-size:30px;line-height:1.2;font-weight:800;margin:0 0 10px;max-width:640px}
+        #page-help .hp-hero p{position:relative;margin:0 0 22px;color:rgba(255,255,255,.88);font-size:14px;max-width:560px;line-height:1.7}
+        #page-help .hp-search{position:relative;display:flex;align-items:center;gap:10px;max-width:620px;background:#fff;border-radius:14px;padding:6px 8px 6px 16px;box-shadow:0 12px 32px rgba(15,23,42,.24)}
+        #page-help .hp-search svg{flex:none;color:#64748B}
+        #page-help .hp-search input{flex:1;border:0;outline:0;background:transparent;font-size:14px;color:var(--hp-ink);padding:10px 0}
+        #page-help .hp-search button{background:var(--hp-pri);color:#fff;font-weight:700;font-size:12px;padding:10px 16px;border:0;border-radius:10px;cursor:pointer;transition:background .2s}
+        #page-help .hp-search button:hover{background:var(--hp-pri-d)}
+        #page-help .hp-chips{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+        #page-help .hp-chips span{font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.82)}
+        #page-help .hp-chip{font-size:12px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.24);cursor:pointer;transition:background .2s}
+        #page-help .hp-chip:hover{background:rgba(255,255,255,.26)}
+        #page-help .hp-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}
+        #page-help .hp-cat{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;height:100%;text-align:left;background:#fff;border:1px solid var(--hp-line);border-radius:16px;padding:20px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+        #page-help .hp-cat:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,23,42,.08);border-color:var(--hp-border)}
+        #page-help .hp-cat.on{border-color:var(--hp-pri);background:var(--hp-soft)}
+        #page-help .hp-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px}
+        #page-help .hp-ico.b{background:var(--hp-soft);color:var(--hp-pri-d)}
+        #page-help .hp-ico.g{background:#CCFBF1;color:#0D9488}
+        #page-help .hp-ico.p{background:var(--hp-soft);color:var(--hp-pri)}
+        #page-help .hp-ico.r{background:#FEF2F2;color:#DC2626}
+        #page-help .hp-cat h4{color:var(--hp-ink)!important;margin:0 0 6px;font-size:15px;font-weight:800}
+        #page-help .hp-cat p{margin:0;font-size:12.5px;line-height:1.6;color:var(--hp-mute)}
+        #page-help .hp-cat small{display:block;margin-top:auto;padding-top:12px;font-size:11px;font-weight:700;color:var(--hp-pri-d)}
+        #page-help .hp-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+        #page-help .hp-card{background:#fff;border:1px solid var(--hp-line);border-radius:18px;padding:24px}
+        #page-help .hp-card h3{color:var(--hp-ink)!important;margin:0 0 4px;font-size:18px;font-weight:800}
+        #page-help .hp-sub{margin:0 0 18px;font-size:12.5px;color:var(--hp-mute)}
+        #page-help .hp-faq{border:1px solid var(--hp-line);border-radius:12px;margin-bottom:10px;background:#F8FAFC;transition:border-color .2s,background .2s}
+        #page-help .hp-faq[open]{background:#fff;border-color:var(--hp-border)}
+        #page-help .hp-faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;font-size:13.5px;font-weight:700;color:var(--hp-ink)}
+        #page-help .hp-faq summary::-webkit-details-marker{display:none}
+        #page-help .hp-faq summary::after{content:"+";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;background:var(--hp-soft);color:var(--hp-pri-d)}
+        #page-help .hp-faq[open] summary::after{content:"-";background:var(--hp-pri);color:#fff}
+        #page-help .hp-faq .hp-a{padding:0 18px 16px;font-size:13px;line-height:1.75;color:#334155}
+        #page-help .hp-faq .hp-a ul{margin:8px 0 0;padding-left:18px}
+        #page-help .hp-empty{display:none;text-align:center;padding:30px 10px;color:var(--hp-mute);font-size:13px}
+        #page-help .hp-side{display:flex;flex-direction:column;gap:20px}
+        #page-help .hp-legend{display:grid;gap:10px;margin-top:8px}
+        #page-help .hp-legend div{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#334155}
+        #page-help .hp-legend b{flex:none;min-width:68px;text-align:center;padding:5px 8px;border-radius:8px;color:#fff;font-size:11px}
+        #page-help .hp-cta{border-radius:18px;padding:24px;color:#fff;background:linear-gradient(135deg,var(--nusa-hero-start, #0F172A),var(--nusa-hero-mid, #1E3A8A))}
+        #page-help .hp-cta h3{color:#fff!important;margin:0 0 8px;font-size:17px;font-weight:800}
+        #page-help .hp-cta p{margin:0 0 18px;font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.88)!important}
+        #page-help .hp-cta button{border:0;background:#fff;color:var(--hp-pri-d);font-weight:700;font-size:12.5px;padding:11px 16px;border-radius:10px;cursor:pointer;margin-right:8px;margin-bottom:6px}
+        #page-help .hp-cta button.alt{background:rgba(255,255,255,.16);color:#fff}
+        @media(max-width:1100px){#page-help .hp-cats{grid-template-columns:repeat(2,minmax(0,1fr))}#page-help .hp-grid{grid-template-columns:1fr}}
+        @media(max-width:600px){#page-help .hp-hero{padding:26px 20px}#page-help .hp-hero h1{font-size:24px}#page-help .hp-cats{grid-template-columns:1fr}}
+      </style>
+
+      <div class="hp-top">
+        <h2>
+          <button type="button" class="back-btn" onclick="navigate('home')" aria-label="Kembali">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          Pusat Bantuan
+        </h2>
+        <div class="hp-avatar" id="helpAvatar">U</div>
+      </div>
+
+      <div class="hp-hero">
+        <span class="hp-eyebrow">PUSAT BANTUAN</span>
+        <h1>Ada yang bisa kami bantu soal kesehatan usaha Anda?</h1>
+        <p>Cari jawaban tentang cara membaca skor, mengisi formulir evaluasi, hingga memahami perkembangan skor usaha Anda.</p>
+        <div class="hp-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="hpSearch" type="search" placeholder="Ketik pertanyaan, mis. skor kesehatan" autocomplete="off" oninput="helpFilter()">
+          <button type="button" onclick="document.getElementById('hpFaq').scrollIntoView({behavior:'smooth'})">Cari</button>
+        </div>
+        <div class="hp-chips">
+          <span>POPULER:</span>
+          <button type="button" class="hp-chip" onclick="helpQuick('skor')">Skor kesehatan</button>
+          <button type="button" class="hp-chip" onclick="helpQuick('outlier')">Outlier</button>
+          <button type="button" class="hp-chip" onclick="helpQuick('form')">Mengisi form</button>
+        </div>
+      </div>
+
+      <div class="hp-cats" id="hpCats">
+        <button type="button" class="hp-cat on" data-cat="all" onclick="helpCat('all')">
+          <div class="hp-ico b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></div>
+          <h4>Semua Topik</h4><p>Lihat seluruh panduan dalam satu daftar.</p><small id="hpCnt-all"></small>
+        </button>
+        <button type="button" class="hp-cat" data-cat="mulai" onclick="helpCat('mulai')">
+          <div class="hp-ico g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg></div>
+          <h4>Memulai</h4><p>Dasar-dasar NusaMetrics dan cara mengisi Formulir Data.</p><small id="hpCnt-mulai"></small>
+        </button>
+        <button type="button" class="hp-cat" data-cat="skor" onclick="helpCat('skor')">
+          <div class="hp-ico p"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg></div>
+          <h4>Membaca Skor</h4><p>Arti skor, kategori, dan enam faktor penilaian.</p><small id="hpCnt-skor"></small>
+        </button>
+        <button type="button" class="hp-cat" data-cat="statistik" onclick="helpCat('statistik')">
+          <div class="hp-ico r"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="7" width="12" height="9" rx="1"/><path d="M12 3v4M12 16v5M6 11.5h12"/></svg></div>
+          <h4>Statistik &amp; Grafik</h4><p>Box plot, kuartil, outlier, dan tren periode.</p><small id="hpCnt-statistik"></small>
+        </button>
+      </div>
+
+      <div class="hp-grid">
+        <div class="hp-card" id="hpFaq">
+          <h3>Pertanyaan yang sering diajukan</h3>
+          <p class="hp-sub" id="hpSub">Menampilkan semua topik</p>
+          <div id="hpList">
+            <details class="hp-faq" data-cat="mulai">
+              <summary>Apa itu NusaMetrics?</summary>
+              <div class="hp-a">Dasbor untuk memantau kesehatan usaha UMKM. Setiap UMKM dinilai bersama oleh Pemilik dan Pegawai melalui enam faktor, lalu hasilnya dirangkum menjadi skor 0 sampai 5, kategori, dan rekomendasi tindakan.</div>
+            </details>
+            <details class="hp-faq" data-cat="mulai">
+              <summary>Bagaimana cara mengisi Formulir Data?</summary>
+              <div class="hp-a">Buka menu <b>Formulir Data</b>, jawab pertanyaan sesuai peran Anda (Pemilik mengisi Sumber Daya, Operasional, Eksternal; Pegawai mengisi Budaya, Kepemimpinan, Proses), lalu simpan. Hasil gabungan muncul di Beranda, Profil Faktor, dan Ringkasan UMKM setelah kedua peran mengisi pada periode aktif.</div>
+            </details>
+            <details class="hp-faq" data-cat="mulai">
+              <summary>Kenapa jumlah responden berbeda dengan jumlah pengiriman form?</summary>
+              <div class="hp-a">Setiap akun dihitung satu kali per periode evaluasi aktif. Mengisi ulang pada periode baru memperbarui tren perkembangan usaha dari waktu ke waktu.</div>
+            </details>
+            <details class="hp-faq" data-cat="skor">
+              <summary>Bagaimana cara membaca skor kesehatan?</summary>
+              <div class="hp-a">Skor berkisar 0 sampai 5. Warna pada tabel membantu membacanya dengan cepat:
+                <div class="hp-legend">
+                  <div><b style="background:#10B981">&ge; 4,00</b> Sangat Sehat</div>
+                  <div><b style="background:#F59E0B">3,00 - 3,99</b> Sehat</div>
+                  <div><b style="background:#EF4444">2,00 - 2,99</b> Cukup Sehat</div>
+                  <div><b style="background:#B91C1C">&lt; 2,00</b> Kurang Sehat</div>
+                </div>
+              </div>
+            </details>
+            <details class="hp-faq" data-cat="skor">
+              <summary>Apa saja enam faktor penilaian?</summary>
+              <div class="hp-a"><ul>
+                <li><b>Sumber Daya</b> (INS)</li><li><b>Kepemimpinan</b> (LDI)</li><li><b>Proses</b> (WEQ)</li>
+                <li><b>Budaya</b> (OV)</li><li><b>Inovasi &amp; Operasional</b> (OPS)</li><li><b>Eksternal</b> (ECT)</li></ul>
+                Skor tiap faktor dapat dilihat pada halaman <b>Profil Faktor</b>.</div>
+            </details>
+            <details class="hp-faq" data-cat="skor">
+              <summary>Mengapa tabel UMKM diurutkan dari skor tertinggi?</summary>
+              <div class="hp-a">Agar UMKM dengan kondisi terbaik tampil di atas. Klik tombol <b>Urutkan skor</b> atau header kolom <b>Skor Kesehatan</b> untuk membalik urutan dari terendah.</div>
+            </details>
+            <details class="hp-faq" data-cat="statistik">
+              <summary>Apa itu box plot, kuartil, dan outlier?</summary>
+              <div class="hp-a">Box plot meringkas sebaran skor: <b>Q1</b> (25%), <b>median</b> (50%), dan <b>Q3</b> (75%). Selisih Q3 - Q1 disebut <b>IQR</b>. Skor yang jauh di luar rentang Q1 - 1,5xIQR hingga Q3 + 1,5xIQR dianggap <b>outlier</b>.</div>
+            </details>
+            <details class="hp-faq" data-cat="statistik">
+              <summary>Apa yang ditampilkan di halaman Distribusi?</summary>
+              <div class="hp-a">Untuk Pemilik dan Pegawai, halaman Distribusi menampilkan tren perkembangan skor kesehatan UMKM Anda dari satu periode evaluasi ke periode berikutnya.</div>
+            </details>
+            <details class="hp-faq" data-cat="statistik">
+              <summary>Mengapa analisis outlier kadang kosong?</summary>
+              <div class="hp-a">Outlier dihitung dari sebaran skor populasi yang besar. Dengan jumlah sampel yang masih kecil, variasi belum membentuk outlier statistik.</div>
+            </details>
+          </div>
+          <div class="hp-empty" id="hpEmpty">Tidak ada jawaban yang cocok. Coba kata kunci lain, misalnya skor atau form.</div>
+        </div>
+
+        <div class="hp-side">
+          <div class="hp-card">
+            <h3>Sekilas: Box Plot</h3>
+            <p class="hp-sub">Cara cepat membaca sebaran skor UMKM.</p>
+            <svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Ilustrasi box plot">
+              <line x1="30" y1="60" x2="270" y2="60" stroke="var(--nusa-accent-line, #93C5FD)" stroke-width="2"/>
+              <line x1="30" y1="46" x2="30" y2="74" stroke="var(--nusa-accent-line, #93C5FD)" stroke-width="2"/>
+              <line x1="270" y1="46" x2="270" y2="74" stroke="var(--nusa-accent-line, #93C5FD)" stroke-width="2"/>
+              <rect x="95" y="36" width="110" height="48" rx="8" fill="var(--nusa-accent-soft, #EFF6FF)" stroke="var(--nusa-accent, #2563EB)" stroke-width="2"/>
+              <line x1="150" y1="36" x2="150" y2="84" stroke="var(--nusa-accent, #2563EB)" stroke-width="3"/>
+              <circle cx="292" cy="60" r="5" fill="#DC2626"/>
+              <g font-size="10" fill="#475569" text-anchor="middle" font-family="inherit">
+                <text x="30" y="98">Min</text><text x="95" y="98">Q1</text><text x="150" y="98">Median</text>
+                <text x="205" y="98">Q3</text><text x="262" y="98">Maks</text><text x="285" y="30" fill="#DC2626">Outlier</text>
+              </g>
+            </svg>
+          </div>
+          <div class="hp-cta">
+            <h3>Siap mencoba langsung?</h3>
+            <p>Isi evaluasi terbaru atau lihat hasilnya di halaman rekomendasi UMKM.</p>
+            <button type="button" onclick="navigate('formdata')">Isi Form Data</button>
+            <button type="button" class="alt" onclick="navigate('umkmrec')">Lihat Rekomendasi</button>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function(){
+          var cat='all';
+          function items(){return document.querySelectorAll('#hpList .hp-faq');}
+          window.helpFilter=function(){
+            var q=(document.getElementById('hpSearch').value||'').trim().toLowerCase(),shown=0;
+            items().forEach(function(d){
+              var okCat=cat==='all'||d.dataset.cat===cat,okQ=!q||d.textContent.toLowerCase().indexOf(q)>-1;
+              d.style.display=(okCat&&okQ)?'':'none'; if(okCat&&okQ)shown++;
+              if(q&&okCat&&okQ&&shown===1)d.open=true; else if(!q)d.open=false;
+            });
+            document.getElementById('hpEmpty').style.display=shown?'none':'block';
+            var names={all:'semua topik',mulai:'Memulai',skor:'Membaca Skor',statistik:'Statistik & Grafik'};
+            document.getElementById('hpSub').textContent=(q?'Hasil untuk "'+q+'" di ':'Menampilkan ')+names[cat];
+          };
+          window.helpCat=function(c){
+            cat=c;
+            document.querySelectorAll('#hpCats .hp-cat').forEach(function(b){b.classList.toggle('on',b.dataset.cat===c);});
+            helpFilter();
+          };
+          window.helpQuick=function(t){
+            cat='all';document.querySelectorAll('#hpCats .hp-cat').forEach(function(b){b.classList.toggle('on',b.dataset.cat==='all');});
+            document.getElementById('hpSearch').value=t;helpFilter();
+            document.getElementById('hpFaq').scrollIntoView({behavior:'smooth'});
+          };
+          ['all','mulai','skor','statistik'].forEach(function(c){
+            var n=c==='all'?items().length:document.querySelectorAll('#hpList .hp-faq[data-cat="'+c+'"]').length;
+            var el=document.getElementById('hpCnt-'+c); if(el)el.textContent=n+' artikel';
+          });
+        })();
+      </script>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+        <div>
+          <span class="umkm-section-kicker" style="margin-bottom:4px">RUANG PERSONAL ANDA</span>
+          <h1>Profil Saya</h1>
+          <p>Informasi akun dan identitas usaha Anda, dalam satu tempat.</p>
+        </div>
+        <span class="prof-breadcrumb">NUSAMETRICS / PROFIL</span>
+      </div>
+      <div id="profile-content" style="padding-bottom:32px">
+        <div style="text-align:center;padding:48px;color:var(--mute)">Memuat profil...</div>
+      </div>
+    </div>
+    <!-- END PROFILE -->
+
+  </main>
+</div>
+<!-- END DASHBOARD APP -->
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal" style="width:520px;max-width:92vw;">
+    <div class="modal-header"><div class="modal-title">Pratinjau Jawaban Sementara</div><button type="button" class="modal-close" aria-label="Tutup pratinjau" onclick="hideModal('previewModal')">&times;</button></div>
+    <div class="modal-body" id="previewModalBody" style="max-height:60vh;overflow-y:auto;"></div>
+    <div class="modal-footer"><button type="button" class="btn-secondary" onclick="hideModal('previewModal')">Tutup Pratinjau</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="privacyModal">
+  <div class="modal" style="width:520px;max-width:92vw;">
+    <div class="modal-header"><div class="modal-title">Kebijakan Privasi NusaMetrics</div><button type="button" class="modal-close" aria-label="Tutup kebijakan privasi" onclick="hideModal('privacyModal')">&times;</button></div>
+    <div class="modal-body" style="line-height:1.7;color:var(--nusa-ink-soft)">
+      Data profil usaha dan jawaban evaluasi Anda digunakan untuk menghitung indeks kesehatan organisasi UMKM dan menyusun rekomendasi perbaikan sesuai peran akun Anda. Kode undangan pegawai hanya berlaku untuk UMKM terkait.
+    </div>
+    <div class="modal-footer"><button type="button" class="btn-primary" onclick="hideModal('privacyModal')">Saya Mengerti</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="logoutModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Konfirmasi Logout</div><button class="modal-close" onclick="hideModal('logoutModal')">✕</button></div>
+    <div class="modal-body">Apakah Anda yakin ingin keluar dari sistem? Semua perubahan yang belum disimpan akan hilang.</div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="hideModal('logoutModal')">Batal</button><button class="btn-primary" onclick="hideModal('logoutModal');setTimeout(()=>showView('logout'),300)">Logout</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">✓ Evaluasi Tersimpan</div><button class="modal-close" onclick="hideModal('saveModal')">✕</button></div>
+    <div class="modal-body">Data penilaian UMKM berhasil disimpan ke sistem. Skor kesehatan telah diperbarui dan tersedia di dashboard utama.</div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="hideModal('saveModal')">Tutup</button><button class="btn-primary" onclick="navigate('home');hideModal('saveModal')">Lihat Dashboard</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg><span id="toastMsg"></span></div>
+
+<script src="../js/config.js?v=20261229-03"></script>
+<script src="../js/api.js?v=20261229-03"></script>
+<script src="../js/auth.js?v=20261209-13"></script>
+<script src="../js/form.js?v=20261209-15"></script>
+<script src="../js/data-dashboard.js?v=20261209-12"></script>
+<script src="../js/main.js?v=20261209-13"></script>
+<script src="../js/chat-assistant.js?v=20261209-10"></script>
+</body>
+</html>

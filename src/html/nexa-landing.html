@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NusaMetrics | Pemetaan Kesehatan Organisasi UMKM</title>
+    <meta
+      name="description"
+      content="Ukur kesehatan organisasi UMKM lewat enam faktor terstruktur yang memadukan sudut pandang pemilik usaha dan pegawai dalam satu dashboard analisis."
+    />
+    <meta property="og:title" content="NusaMetrics | Pemetaan Kesehatan Organisasi UMKM" />
+    <meta
+      property="og:description"
+      content="Kenali kekuatan usaha, temukan prioritas perbaikan, dan pantau perkembangan kesehatan UMKM antarperiode."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23161b2a'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='22' fill='%2389f5e7'%3EN%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../css/landing-tailwind.css?v=20261202-2" />
+  </head>
+  <body class="bg-surface text-on-surface">
+    <a
+      href="#utama"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary"
+    >
+      Langsung ke konten utama
+    </a>
+
+    <!-- Floating Translucent Pill Header -->
+    <header class="fixed top-4 inset-x-0 z-50 px-4" role="banner">
+      <div
+        class="max-w-6xl mx-auto rounded-2xl border border-surface-container-high bg-surface/85 backdrop-blur-md shadow-sm px-4 sm:px-6 h-16 flex items-center justify-between gap-4"
+      >
+        <a
+          href="#beranda"
+          class="flex items-center gap-3 shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span
+            class="w-10 h-10 rounded-xl bg-primary-container text-tertiary-fixed flex items-center justify-center font-bold text-lg shadow-xs"
+            aria-hidden="true"
+          >
+            N
+          </span>
+          <span class="flex flex-col">
+            <span class="text-base font-bold text-on-surface tracking-tight leading-tight">
+              NusaMetrics
+            </span>
+            <span class="font-mono text-xs text-on-surface-variant uppercase tracking-wider">
+              UMKM Nusantara
+            </span>
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-2" aria-label="Navigasi utama">
+          <a
+            href="#fitur"
+            class="spy-link px-3 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Manfaat
+          </a>
+          <a
+            href="#cara-kerja"
+            class="spy-link px-3 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Cara Kerja
+          </a>
+          <a
+            href="#peran"
+            class="spy-link px-3 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Dua Peran
+          </a>
+          <a
+            href="#faq"
+            class="spy-link px-3 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            FAQ
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            href="index.html#login"
+            target="_top"
+            class="hidden sm:inline-flex items-center px-3 py-2 text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg nusa-btn-press focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Masuk
+          </a>
+          <a
+            href="index.html#register"
+            target="_top"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-secondary nusa-btn-press shadow-xs whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Mulai Evaluasi
+          </a>
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-surface-container-high bg-surface-container-lowest text-on-surface hover:bg-surface-container-low cursor-pointer nusa-btn-press focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="8" x2="20" y2="8" class="menu-toggle-line menu-line-top" />
+              <line x1="4" y1="16" x2="20" y2="16" class="menu-toggle-line menu-line-bottom" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Height Staggered Mobile Drawer -->
+    <div
+      id="mobileDrawer"
+      class="mobile-drawer fixed inset-0 z-40 bg-surface/95 backdrop-blur-lg pt-24 pb-8 px-6 flex flex-col justify-between lg:hidden"
+      aria-hidden="true"
+    >
+      <nav class="flex flex-col gap-3" aria-label="Navigasi seluler">
+        <a
+          href="#fitur"
+          style="transition-delay: 60ms"
+          class="mobile-drawer-item mobile-nav-link px-4 py-3 rounded-xl bg-surface-container-lowest border border-surface-container-high text-lg font-semibold text-on-surface"
+        >
+          Manfaat
+        </a>
+        <a
+          href="#cara-kerja"
+          style="transition-delay: 120ms"
+          class="mobile-drawer-item mobile-nav-link px-4 py-3 rounded-xl bg-surface-container-lowest border border-surface-container-high text-lg font-semibold text-on-surface"
+        >
+          Cara Kerja
+        </a>
+        <a
+          href="#peran"
+          style="transition-delay: 180ms"
+          class="mobile-drawer-item mobile-nav-link px-4 py-3 rounded-xl bg-surface-container-lowest border border-surface-container-high text-lg font-semibold text-on-surface"
+        >
+          Dua Peran
+        </a>
+        <a
+          href="#faq"
+          style="transition-delay: 240ms"
+          class="mobile-drawer-item mobile-nav-link px-4 py-3 rounded-xl bg-surface-container-lowest border border-surface-container-high text-lg font-semibold text-on-surface"
+        >
+          FAQ
+        </a>
+      </nav>
+      <div style="transition-delay: 300ms" class="mobile-drawer-item flex flex-col gap-3">
+        <a
+          href="index.html#register"
+          target="_top"
+          class="inline-flex items-center justify-center px-4 py-3 rounded-xl bg-primary text-on-primary text-base font-semibold text-center"
+        >
+          Mulai Evaluasi Gratis
+        </a>
+        <a
+          href="index.html#login"
+          target="_top"
+          class="inline-flex items-center justify-center px-4 py-3 rounded-xl border border-surface-container-high bg-surface-container-lowest text-on-surface text-base font-semibold text-center"
+        >
+          Masuk ke Akun
+        </a>
+      </div>
+    </div>
+
+    <main id="utama" class="pt-24 overflow-x-clip">
+      <!-- HERO SECTION -->
+      <section id="beranda" class="bg-surface pt-12 pb-16 lg:pt-16 lg:pb-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Left Hero Argument -->
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-xs font-semibold text-secondary">
+                <span class="w-2 h-2 rounded-full bg-on-tertiary-container" aria-hidden="true"></span>
+                <span>Evaluasi Kesehatan Organisasi UMKM</span>
+              </div>
+
+              <h1 class="max-w-2xl text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-tight bg-gradient-to-r from-on-surface to-primary bg-clip-text text-transparent">
+                Pahami kekuatan usaha.<br />
+                Benahi titik lemah<br />
+                bersama tim Anda.
+              </h1>
+
+              <p class="max-w-2xl text-base sm:text-lg text-on-surface-variant leading-relaxed">
+                Ukur kesehatan organisasi lewat enam faktor terstruktur yang memadukan sudut pandang pemilik usaha dan pegawai dalam satu dashboard analisis.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <a
+                  href="index.html#register"
+                  target="_top"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-on-primary text-base font-semibold hover:bg-secondary shadow-sm nusa-btn-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span>Mulai Evaluasi Gratis</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+                <a
+                  href="#cara-kerja"
+                  class="inline-flex items-center gap-1.5 px-3 py-3 text-base font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary rounded-lg"
+                >
+                  <span>Lihat cara kerja</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </a>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4 text-sm text-on-surface-variant pt-1">
+                <span class="inline-flex items-center gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span>Gratis untuk pemilik usaha dan tim</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span>Hasil langsung tersaji di dashboard</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Interactive Dual-Perspective Explorer -->
+            <div class="lg:col-span-6">
+              <div class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 shadow-md space-y-5">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <span class="font-mono text-xs font-medium uppercase tracking-wider text-secondary">
+                      Model Penilaian 6 Faktor
+                    </span>
+                    <h2 class="text-xl font-semibold text-on-surface mt-1">
+                      Eksplorasi Perspektif Organisasi
+                    </h2>
+                  </div>
+                  <span class="px-3 py-1 rounded-lg bg-surface-container-low border border-surface-container-high font-mono text-xs font-medium text-on-surface-variant">
+                    Skala 0 sampai 5
+                  </span>
+                </div>
+
+                <!-- Role Perspective Switcher (nested radius 16 - 8 = 8px) -->
+                <div
+                  class="grid grid-cols-2 gap-2 p-2 rounded-2xl bg-surface-container-low border border-surface-container-high"
+                  role="tablist"
+                  aria-label="Pilih sudut pandang peran"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    id="simTabOwner"
+                    aria-selected="true"
+                    data-role-view="owner"
+                    class="sim-role-tab cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold bg-surface-container-lowest text-on-surface shadow-xs nusa-btn-press focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    Perspektif Pemilik
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="simTabEmployee"
+                    aria-selected="false"
+                    data-role-view="employee"
+                    class="sim-role-tab cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface nusa-btn-press focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    Perspektif Pegawai
+                  </button>
+                </div>
+
+                <!-- 6 Interactive Factors -->
+                <div id="simFactorList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    aria-pressed="true"
+                    data-owner-group="owner"
+                    data-title="Sumber Daya (INS)"
+                    data-role-label="Diisi Pemilik Usaha"
+                    data-desc="Mengukur kecukupan modal kerja, ketersediaan alat produksi, serta kesiapan kapasitas tenaga kerja."
+                    class="sim-factor-btn cursor-pointer text-left p-3 rounded-xl border border-primary bg-surface-container-low nusa-card-interactive focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-primary">01 · INS</span>
+                      <span class="text-xs font-medium text-secondary">Pemilik</span>
+                    </div>
+                    <div class="text-sm font-semibold text-on-surface mt-1">Sumber Daya</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed="false"
+                    data-owner-group="employee"
+                    data-title="Kepemimpinan (LDI)"
+                    data-role-label="Diisi Pegawai"
+                    data-desc="Menilai kejelasan arahan pimpinan, komunikasi keputusan, dan dukungan terhadap pekerjaan tim."
+                    class="sim-factor-btn cursor-pointer text-left p-3 rounded-xl border border-surface-container-high bg-surface-container-lowest nusa-card-interactive focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-on-surface-variant">02 · LDI</span>
+                      <span class="text-xs font-medium text-on-tertiary-container">Pegawai</span>
+                    </div>
+                    <div class="text-sm font-semibold text-on-surface mt-1">Kepemimpinan</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed="false"
+                    data-owner-group="employee"
+                    data-title="Proses (WEQ)"
+                    data-role-label="Diisi Pegawai"
+                    data-desc="Mengamati kerapian alur kerja harian, keamanan lingkungan kerja, dan kejelasan standar operasional."
+                    class="sim-factor-btn cursor-pointer text-left p-3 rounded-xl border border-surface-container-high bg-surface-container-lowest nusa-card-interactive focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-on-surface-variant">03 · WEQ</span>
+                      <span class="text-xs font-medium text-on-tertiary-container">Pegawai</span>
+                    </div>
+                    <div class="text-sm font-semibold text-on-surface mt-1">Proses Kerja</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed="false"
+                    data-owner-group="employee"
+                    data-title="Budaya (OV)"
+                    data-role-label="Diisi Pegawai"
+                    data-desc="Menggambarkan nilai kerja bersama, rasa saling percaya, serta keterbukaan masukan di dalam tim."
+                    class="sim-factor-btn cursor-pointer text-left p-3 rounded-xl border border-surface-container-high bg-surface-container-lowest nusa-card-interactive focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-on-surface-variant">04 · OV</span>
+                      <span class="text-xs font-medium text-on-tertiary-container">Pegawai</span>
+                    </div>
+                    <div class="text-sm font-semibold text-on-surface mt-1">Budaya Tim</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed="false"
+                    data-owner-group="owner"
+                    data-title="Inovasi &amp; Operasional (OPS)"
+                    data-role-label="Diisi Pemilik Usaha"
+                    data-desc="Mengukur kelancaran produksi dan layanan harian serta kebiasaan memperbaiki produk sesuai kebutuhan."
+                    class="sim-factor-btn cursor-pointer text-left p-3 rounded-xl border border-surface-container-high bg-surface-container-lowest nusa-card-interactive focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-on-surface-variant">05 · OPS</span>
+                      <span class="text-xs font-medium text-secondary">Pemilik</span>
+                    </div>
+                    <div class="text-sm font-semibold text-on-surface mt-1">Operasional</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed="false"
+                    data-owner-group="owner"
+                    data-title="Eksternal (ECT)"
+                    data-role-label="Diisi Pemilik Usaha"
+                    data-desc="Menilai kedekatan dengan pelanggan, ketahanan hubungan pemasok, dan daya adaptasi terhadap pasar."
+                    class="sim-factor-btn cursor-pointer text-left p-3 rounded-xl border border-surface-container-high bg-surface-container-lowest nusa-card-interactive focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-on-surface-variant">06 · ECT</span>
+                      <span class="text-xs font-medium text-secondary">Pemilik</span>
+                    </div>
+                    <div class="text-sm font-semibold text-on-surface mt-1">Koneksi Pasar</div>
+                  </button>
+                </div>
+
+                <!-- Live Explanation Box -->
+                <div
+                  id="simFactorDetail"
+                  class="rounded-xl bg-surface-container-low border border-surface-container-high p-4 space-y-1"
+                  aria-live="polite"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <strong id="simDetailTitle" class="text-sm font-semibold text-on-surface">Sumber Daya (INS)</strong>
+                    <span id="simDetailRole" class="font-mono text-xs font-medium text-secondary">Diisi Pemilik Usaha</span>
+                  </div>
+                  <p id="simDetailDesc" class="text-sm text-on-surface-variant">
+                    Mengukur kecukupan modal kerja, ketersediaan alat produksi, serta kesiapan kapasitas tenaga kerja.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE ARCHITECTURE STRIP (6 - 2 - 1) -->
+      <section class="bg-surface-container-low py-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="reveal-init stagger-1 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 flex items-start gap-4">
+              <span class="font-mono text-3xl font-bold text-primary leading-none">6</span>
+              <div>
+                <h2 class="text-base font-semibold text-on-surface">Faktor organisasi</h2>
+                <p class="text-sm text-on-surface-variant mt-1">
+                  Memetakan sumber daya, kepemimpinan, proses, budaya, operasional, dan relasi pasar secara utuh.
+                </p>
+              </div>
+            </article>
+
+            <article class="reveal-init stagger-2 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 flex items-start gap-4">
+              <span class="font-mono text-3xl font-bold text-primary leading-none">2</span>
+              <div>
+                <h2 class="text-base font-semibold text-on-surface">Sudut pandang peran</h2>
+                <p class="text-sm text-on-surface-variant mt-1">
+                  Menggabungkan penilaian pemilik usaha dan pegawai agar skor lebih objektif tanpa bias tunggal.
+                </p>
+              </div>
+            </article>
+
+            <article class="reveal-init stagger-3 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 flex items-start gap-4">
+              <span class="font-mono text-3xl font-bold text-primary leading-none">1</span>
+              <div>
+                <h2 class="text-base font-semibold text-on-surface">Ruang analisis terpadu</h2>
+                <p class="text-sm text-on-surface-variant mt-1">
+                  Menyatukan profil faktor, grafik tren antarperiode, perbandingan sektor, dan laporan PDF.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- BENEFITS & FEATURES SECTION -->
+      <section id="fitur" class="bg-surface py-16 lg:py-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div class="reveal-init max-w-2xl space-y-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+              Manfaat Utama
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-on-surface tracking-tight">
+              Keputusan lebih mantap ketika seluruh kondisi usaha terlihat jelas.
+            </h2>
+            <p class="text-base text-on-surface-variant leading-relaxed">
+              Hentikan menebak bagian usaha mana yang bermasalah. NusaMetrics membantu tim dan pemilik berbicara dengan ukuran yang sama.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="reveal-init stagger-1 nusa-card-interactive rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-surface-container-low border border-surface-container-high text-primary flex items-center justify-center">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-on-surface">
+                  Skor gabungan yang lebih adil
+                </h3>
+                <p class="text-sm text-on-surface-variant leading-relaxed">
+                  <strong>Perspektif lengkap:</strong> pemilik menilai kesiapan modal dan pasar, sementara tim menilai kepemimpinan dan suasana kerja harian sehingga blind spot lebih cepat terlihat.
+                </p>
+              </div>
+              <a
+                href="#peran"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-secondary transition-colors duration-300"
+              >
+                <span>Lihat pembagian peran</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+
+            <article class="reveal-init stagger-2 nusa-card-interactive rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-surface-container-low border border-surface-container-high text-on-tertiary-container flex items-center justify-center">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18" />
+                    <path d="m19 9-5 5-4-4-3 3" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-on-surface">
+                  Prioritas perbaikan langsung muncul
+                </h3>
+                <p class="text-sm text-on-surface-variant leading-relaxed">
+                  <strong>Rekomendasi terarah:</strong> dashboard langsung menandai faktor terkuat dan faktor dengan skor terendah beserta rangkaian langkah aksi bertahap yang bisa dijalankan minggu ini.
+                </p>
+              </div>
+              <a
+                href="index.html#register"
+                target="_top"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-secondary transition-colors duration-300"
+              >
+                <span>Coba evaluasi pertama</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+
+            <article class="reveal-init stagger-3 nusa-card-interactive rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-surface-container-low border border-surface-container-high text-primary flex items-center justify-center">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                    <path d="M16 13H8" />
+                    <path d="M16 17H8" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-on-surface">
+                  Pantau perkembangan dan ekspor laporan
+                </h3>
+                <p class="text-sm text-on-surface-variant leading-relaxed">
+                  <strong>Rekam jejak rapi:</strong> buka periode evaluasi baru tiap kuartal, bandingkan posisi dengan sesama sektor, dan cetak ringkasan usaha ke format PDF kapan saja.
+                </p>
+              </div>
+              <a
+                href="#cara-kerja"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-secondary transition-colors duration-300"
+              >
+                <span>Pelajari alur periode</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANDATORY TAGLINE REVEAL SECTION (WORD BY WORD SCROLL REVEAL) -->
+      <section class="bg-surface-container-low py-20 lg:py-24" aria-label="Pesan inti NusaMetrics">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl space-y-4">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-secondary">
+              Dari Refleksi ke Aksi
+            </span>
+            <p
+              id="taglineReveal"
+              class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight text-on-surface"
+            >
+              Angka hanyalah titik awal. Pertumbuhan usaha terjadi saat pemilik dan tim melihat kondisi yang sama lalu membenahi prioritas bersama.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS SECTION -->
+      <section id="cara-kerja" class="bg-surface py-16 lg:py-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div class="reveal-init max-w-2xl space-y-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+              Cara Kerja
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-on-surface tracking-tight">
+              Tiga langkah sederhana untuk memulai evaluasi periode aktif.
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="reveal-init stagger-1 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-surface-container-low font-mono text-sm font-semibold text-primary">
+                  Langkah 01
+                </span>
+              </div>
+              <h3 class="text-xl font-semibold text-on-surface">
+                Daftarkan usaha dan undang tim
+              </h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed">
+                Pemilik mendaftarkan profil UMKM lengkap beserta sektor dan provinsi, lalu membagikan kode atau tautan undangan kepada pegawai.
+              </p>
+            </article>
+
+            <article class="reveal-init stagger-2 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-surface-container-low font-mono text-sm font-semibold text-primary">
+                  Langkah 02
+                </span>
+              </div>
+              <h3 class="text-xl font-semibold text-on-surface">
+                Isi kuesioner sesuai peran
+              </h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed">
+                Setiap akun menjawab pertanyaan pada porsi faktornya dengan pratinjau draf sebelum disimpan ke dalam periode evaluasi yang sedang terbuka.
+              </p>
+            </article>
+
+            <article class="reveal-init stagger-3 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-surface-container-low font-mono text-sm font-semibold text-primary">
+                  Langkah 03
+                </span>
+              </div>
+              <h3 class="text-xl font-semibold text-on-surface">
+                Baca profil dan tindak lanjuti
+              </h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed">
+                Begitu kedua peran selesai mengisi, skor gabungan tampil pada diagram radar, perbandingan sektor, rekomendasi prioritas, dan laporan PDF.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO ROLES VALUE SECTION -->
+      <section id="peran" class="bg-surface-container-low py-16 lg:py-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div class="reveal-init max-w-2xl space-y-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+              Kolaborasi Tim
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-on-surface tracking-tight">
+              Setiap peran memberi gambaran yang tidak bisa dilihat sendirian.
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <article class="reveal-init stagger-1 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 space-y-5">
+              <div class="flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-lg bg-surface-container-low text-xs font-semibold text-primary">
+                  PEMILIK USAHA (OWNER)
+                </span>
+                <span class="font-mono text-xs text-on-surface-variant">3 Faktor Strategis</span>
+              </div>
+              <h3 class="text-2xl font-semibold text-on-surface">
+                Kendali periode, tim, dan tolok ukur usaha
+              </h3>
+              <ul class="space-y-3 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Mengisi penilaian Sumber Daya, Operasional, serta Koneksi Pasar.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Membuat kode undangan atau tautan instan dengan masa berlaku dan opsi pencabutan akses.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Membuka periode evaluasi baru, mengunci periode lama, serta mencetak laporan PDF.</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="reveal-init stagger-2 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 space-y-5">
+              <div class="flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-lg bg-surface-container-low text-xs font-semibold text-on-tertiary-container">
+                  PEGAWAI UMKM
+                </span>
+                <span class="font-mono text-xs text-on-surface-variant">3 Faktor Operasional Tim</span>
+              </div>
+              <h3 class="text-2xl font-semibold text-on-surface">
+                Suara nyata dari pelaksanaan kerja lapangan
+              </h3>
+              <ul class="space-y-3 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Bergabung langsung ke UMKM yang benar lewat kode atau tautan undangan dari pemilik.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Menilai faktor Kepemimpinan, Proses Kerja, dan Budaya Tim secara terstruktur.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Turut memantau perkembangan skor gabungan usaha bersama pemilik dari satu periode ke periode berikut.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ SECTION (A2 / A7 OBJECTION HANDLING) -->
+      <section id="faq" class="bg-surface py-16 lg:py-24">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div class="reveal-init max-w-2xl space-y-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+              Pertanyaan Umum
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-on-surface tracking-tight">
+              Jawaban singkat sebelum Anda memulai.
+            </h2>
+          </div>
+
+          <div class="space-y-3">
+            <details class="faq-item reveal-init rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-base font-semibold text-on-surface">
+                <span>Bagaimana cara kerja penilaian gabungan antara pemilik dan pegawai?</span>
+                <svg class="faq-chevron shrink-0 text-on-surface-variant" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+                Dalam satu periode evaluasi aktif, pemilik menilai Sumber Daya, Operasional, dan Koneksi Pasar. Pegawai menilai Kepemimpinan, Proses Kerja, dan Budaya Tim. Saat minimal satu penilaian pemilik dan pegawai masuk, sistem menghitung skor gabungan pada skala 0 sampai 5.
+              </p>
+            </details>
+
+            <details class="faq-item reveal-init rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-base font-semibold text-on-surface">
+                <span>Apakah pegawai perlu mendaftarkan profil UMKM baru?</span>
+                <svg class="faq-chevron shrink-0 text-on-surface-variant" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+                Tidak perlu. Pemilik cukup membuat kode atau tautan undangan dari dashboard, lalu mengirimkannya ke pegawai. Saat mendaftar melalui kode tersebut, akun pegawai otomatis terhubung ke unit UMKM yang sama.
+              </p>
+            </details>
+
+            <details class="faq-item reveal-init rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-base font-semibold text-on-surface">
+                <span>Berapa lama waktu yang dibutuhkan untuk mengisi formulir?</span>
+                <svg class="faq-chevron shrink-0 text-on-surface-variant" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+                Setiap peran hanya mengisi pertanyaan untuk tiga faktor yang relevan dengannya. Sebelum menyimpan, tersedia fitur Pratinjau Draf agar seluruh jawaban bisa diperiksa kembali.
+              </p>
+            </details>
+
+            <details class="faq-item reveal-init rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-base font-semibold text-on-surface">
+                <span>Apakah hasil evaluasi bisa dilihat ulang di periode berikutnya?</span>
+                <svg class="faq-chevron shrink-0 text-on-surface-variant" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+                Ya. Pemilik dapat membuka periode evaluasi baru dari halaman Ringkasan UMKM sambil mengunci periode lama sehingga seluruh riwayat skor tetap tersimpan di grafik tren perkembangan.
+              </p>
+            </details>
+
+            <details class="faq-item reveal-init rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-base font-semibold text-on-surface">
+                <span>Apakah hasil profil faktor bisa diunduh untuk keperluan rapat tim?</span>
+                <svg class="faq-chevron shrink-0 text-on-surface-variant" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+                Bisa. Halaman Ringkasan UMKM menyediakan tombol Cetak atau Simpan Laporan PDF, sementara tabel UMKM juga menyediakan ekspor data dalam format CSV.
+              </p>
+            </details>
+
+            <details class="faq-item reveal-init rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-base font-semibold text-on-surface">
+                <span>Apakah kode undangan pegawai bisa dibatasi atau dicabut?</span>
+                <svg class="faq-chevron shrink-0 text-on-surface-variant" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+                Bisa. Pemilik dapat mengatur masa berlaku kode undangan dari 1 hingga 30 hari, mengikat kode pada alamat email pegawai tertentu, dan mencabut kode yang masih aktif kapan saja.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA BANNER (FLAT SOLID SURFACE, NO GRADIENT) -->
+      <section id="mulai" class="bg-surface-container-low py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="reveal-init rounded-2xl border border-on-primary-fixed bg-primary-container text-on-primary p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 shadow-md">
+            <div class="max-w-2xl space-y-3">
+              <h2 class="text-3xl sm:text-4xl font-semibold text-on-primary tracking-tight">
+                Siap memetakan kondisi usaha Anda hari ini?
+              </h2>
+              <p class="text-base text-primary-fixed leading-relaxed">
+                Buat akun pemilik usaha secara gratis, bagikan tautan undangan ke tim Anda, lalu pantau enam faktor kesehatan organisasi dari satu dashboard.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="index.html#register"
+                target="_top"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-on-primary text-base font-semibold hover:bg-secondary nusa-btn-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary"
+              >
+                <span>Mulai Evaluasi Gratis</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </a>
+              <a
+                href="index.html#login"
+                target="_top"
+                class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-outline text-on-primary text-base font-medium hover:bg-inverse-surface nusa-btn-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary"
+              >
+                Sudah punya akun? Masuk
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER (B10 COMPLETE WITH LEGAL LINKS & SAFE SCROLL BUTTON CLEARANCE) -->
+    <footer class="bg-surface-container-lowest border-t border-surface-container-high pt-10 pb-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pr-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-sm text-on-surface-variant">
+        <div class="space-y-1">
+          <strong class="block text-base font-bold text-on-surface">NusaMetrics</strong>
+          <p class="text-sm text-on-surface-variant">
+            Kenali usaha, ukur langkah, dan bertumbuh bersama tim.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
+          <a href="#fitur" class="hover:text-on-surface transition-colors duration-300">Manfaat</a>
+          <a href="#cara-kerja" class="hover:text-on-surface transition-colors duration-300">Cara Kerja</a>
+          <a href="#faq" class="hover:text-on-surface transition-colors duration-300">FAQ</a>
+          <button
+            type="button"
+            data-legal="privacy"
+            class="legal-trigger cursor-pointer hover:text-on-surface transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary rounded"
+          >
+            Kebijakan Privasi
+          </button>
+          <button
+            type="button"
+            data-legal="terms"
+            class="legal-trigger cursor-pointer hover:text-on-surface transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary rounded"
+          >
+            Syarat Layanan
+          </button>
+          <span>&copy; 2026 NusaMetrics</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scroll to top button -->
+    <button
+      type="button"
+      id="scrollTopBtn"
+      aria-label="Kembali ke atas"
+      class="scroll-top-btn fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-primary-container text-on-primary shadow-lg flex items-center justify-center hover:bg-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+    </button>
+
+    <!-- Legal Modal -->
+    <div
+      id="legalModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="legalModalTitle"
+      class="hidden fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-sm p-4 items-center justify-center"
+    >
+      <div class="w-full max-w-lg rounded-2xl border border-surface-container-high bg-surface-container-lowest p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <h2 id="legalModalTitle" class="text-xl font-semibold text-on-surface">
+            Kebijakan Privasi NusaMetrics
+          </h2>
+          <button
+            type="button"
+            id="closeLegalBtn"
+            aria-label="Tutup dialog"
+            class="w-10 h-10 rounded-lg border border-surface-container-high bg-surface-container-low text-on-surface flex items-center justify-center cursor-pointer hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            &times;
+          </button>
+        </div>
+        <p id="legalModalBody" class="text-sm text-on-surface-variant leading-relaxed">
+          Data profil usaha dan jawaban kuesioner Anda digunakan semata untuk menyusun skor kesehatan enam faktor, grafik tren periode, serta rekomendasi perbaikan untuk unit UMKM Anda.
+        </p>
+        <div class="flex justify-end">
+          <button
+            type="button"
+            id="confirmLegalBtn"
+            class="px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-secondary cursor-pointer nusa-btn-press focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Saya Mengerti
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // 1. Scroll Reveal via IntersectionObserver (one-shot)
+        const revealEls = document.querySelectorAll(".reveal-init");
+        if ("IntersectionObserver" in window && !reducedMotion) {
+          const obs = new IntersectionObserver(
+            function (entries, observer) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("reveal-visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+          );
+          revealEls.forEach(function (el) {
+            obs.observe(el);
+          });
+        } else {
+          revealEls.forEach(function (el) {
+            el.classList.add("reveal-visible");
+          });
+        }
+
+        // 2. Mandatory Word-by-Word Tagline Scroll Reveal (rAF throttled)
+        const taglineEl = document.getElementById("taglineReveal");
+        let taglineWords = [];
+        if (taglineEl) {
+          const words = taglineEl.textContent.trim().split(/\s+/);
+          taglineEl.textContent = "";
+          words.forEach(function (word, idx) {
+            const span = document.createElement("span");
+            span.textContent = word;
+            span.className = reducedMotion ? "tagline-word is-lit" : "tagline-word";
+            taglineEl.appendChild(span);
+            if (idx < words.length - 1) taglineEl.appendChild(document.createTextNode(" "));
+            taglineWords.push(span);
+          });
+        }
+
+        function updateTaglineWords() {
+          if (!taglineEl || !taglineWords.length || reducedMotion) return;
+          const rect = taglineEl.getBoundingClientRect();
+          const vh = window.innerHeight || 800;
+          const start = vh * 0.85;
+          const end = vh * 0.35;
+          const progress = Math.max(0, Math.min(1, (start - rect.top) / Math.max(1, start - end)));
+          const activeCount = Math.ceil(progress * taglineWords.length);
+          taglineWords.forEach(function (w, i) {
+            w.classList.toggle("is-lit", i < activeCount);
+          });
+        }
+
+        // 3. Interactive Dual-Perspective Explorer in Hero
+        const roleTabs = document.querySelectorAll(".sim-role-tab");
+        const factorBtns = document.querySelectorAll("#simFactorList .sim-factor-btn");
+        const detailTitle = document.getElementById("simDetailTitle");
+        const detailRole = document.getElementById("simDetailRole");
+        const detailDesc = document.getElementById("simDetailDesc");
+
+        function activateFactorBtn(btn) {
+          factorBtns.forEach(function (b) {
+            const isTarget = b === btn;
+            b.setAttribute("aria-pressed", String(isTarget));
+            b.classList.toggle("border-primary", isTarget);
+            b.classList.toggle("bg-surface-container-low", isTarget);
+            b.classList.toggle("border-surface-container-high", !isTarget);
+            b.classList.toggle("bg-surface-container-lowest", !isTarget);
+            const code = b.querySelector("span:first-child");
+            if (code) {
+              code.classList.toggle("text-primary", isTarget);
+              code.classList.toggle("text-on-surface-variant", !isTarget);
+            }
+          });
+          if (detailTitle) detailTitle.textContent = btn.dataset.title || "";
+          if (detailRole) detailRole.textContent = btn.dataset.roleLabel || "";
+          if (detailDesc) detailDesc.textContent = btn.dataset.desc || "";
+        }
+
+        factorBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activateFactorBtn(btn);
+          });
+        });
+
+        roleTabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            const targetRole = tab.dataset.roleView;
+            roleTabs.forEach(function (t) {
+              const active = t === tab;
+              t.setAttribute("aria-selected", String(active));
+              t.classList.toggle("bg-surface-container-lowest", active);
+              t.classList.toggle("text-on-surface", active);
+              t.classList.toggle("font-semibold", active);
+              t.classList.toggle("shadow-xs", active);
+              t.classList.toggle("text-on-surface-variant", !active);
+              t.classList.toggle("font-medium", !active);
+            });
+            const matching = Array.from(factorBtns).find(function (b) {
+              return b.dataset.ownerGroup === targetRole;
+            });
+            factorBtns.forEach(function (b) {
+              const dim = b.dataset.ownerGroup !== targetRole;
+              b.style.opacity = dim ? "0.62" : "1";
+            });
+            if (matching) activateFactorBtn(matching);
+          });
+        });
+
+        // 4. Mobile Full-Height Drawer + Toggle
+        const menuBtn = document.getElementById("mobileMenuBtn");
+        const mobileDrawer = document.getElementById("mobileDrawer");
+
+        function setMobileMenu(open) {
+          if (!menuBtn || !mobileDrawer) return;
+          menuBtn.classList.toggle("menu-open", open);
+          menuBtn.setAttribute("aria-expanded", String(open));
+          mobileDrawer.classList.toggle("open", open);
+          mobileDrawer.setAttribute("aria-hidden", String(!open));
+        }
+
+        menuBtn?.addEventListener("click", function () {
+          setMobileMenu(!mobileDrawer?.classList.contains("open"));
+        });
+        document.querySelectorAll(".mobile-nav-link").forEach(function (a) {
+          a.addEventListener("click", function () {
+            setMobileMenu(false);
+          });
+        });
+
+        // 5. Legal Modal (Privacy & Terms)
+        const legalModal = document.getElementById("legalModal");
+        const legalTitle = document.getElementById("legalModalTitle");
+        const legalBody = document.getElementById("legalModalBody");
+
+        function openLegal(type) {
+          if (!legalModal) return;
+          if (type === "terms") {
+            if (legalTitle) legalTitle.textContent = "Syarat Layanan NusaMetrics";
+            if (legalBody) {
+              legalBody.textContent =
+                "Pemilik dan pegawai bertanggung jawab atas keakuratan jawaban evaluasi yang dikirim pada setiap periode. Kode undangan hanya diperuntukkan bagi tim internal unit UMKM terkait.";
+            }
+          } else {
+            if (legalTitle) legalTitle.textContent = "Kebijakan Privasi NusaMetrics";
+            if (legalBody) {
+              legalBody.textContent =
+                "Data profil usaha dan jawaban kuesioner Anda digunakan semata untuk menyusun skor kesehatan enam faktor, grafik tren periode, serta rekomendasi perbaikan untuk unit UMKM Anda.";
+            }
+          }
+          legalModal.classList.remove("hidden");
+          legalModal.classList.add("flex");
+        }
+
+        function closeLegal() {
+          if (!legalModal) return;
+          legalModal.classList.add("hidden");
+          legalModal.classList.remove("flex");
+        }
+
+        document.querySelectorAll(".legal-trigger").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openLegal(btn.dataset.legal);
+          });
+        });
+        document.getElementById("closeLegalBtn")?.addEventListener("click", closeLegal);
+        document.getElementById("confirmLegalBtn")?.addEventListener("click", closeLegal);
+        legalModal?.addEventListener("click", function (e) {
+          if (e.target === legalModal) closeLegal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            closeLegal();
+            setMobileMenu(false);
+          }
+        });
+
+        // 6. Scroll-Spy + Scroll-to-Top + rAF Throttled Scroll Handler
+        const navLinks = Array.from(document.querySelectorAll(".spy-link"));
+        const spyTargets = navLinks
+          .map(function (a) {
+            return document.querySelector(a.getAttribute("href"));
+          })
+          .filter(Boolean);
+        const topBtn = document.getElementById("scrollTopBtn");
+        let scrollTicking = false;
+
+        function onScrollFrame() {
+          scrollTicking = false;
+          const y = window.scrollY;
+          topBtn?.classList.toggle("is-shown", y > 400);
+
+          const pos = y + 140;
+          let activeId = "";
+          for (let i = 0; i < spyTargets.length; i++) {
+            const sec = spyTargets[i];
+            const next = spyTargets[i + 1];
+            if (sec.offsetTop <= pos && (!next || next.offsetTop > pos)) {
+              activeId = sec.id;
+            }
+          }
+          navLinks.forEach(function (a) {
+            const isActive = a.getAttribute("href") === "#" + activeId;
+            a.classList.toggle("active", isActive);
+            a.setAttribute("aria-current", isActive ? "true" : "false");
+          });
+          updateTaglineWords();
+        }
+
+        window.addEventListener(
+          "scroll",
+          function () {
+            if (!scrollTicking) {
+              scrollTicking = true;
+              requestAnimationFrame(onScrollFrame);
+            }
+          },
+          { passive: true }
+        );
+        topBtn?.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        });
+        onScrollFrame();
+      });
+    </script>
+  </body>
+</html>

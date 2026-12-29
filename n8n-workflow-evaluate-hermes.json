@@ -1,0 +1,192 @@
+{
+  "id": "g96ea6KhIwEyeutj",
+  "name": "NusaMetrics - 2. Hasil Evaluasi & Email Laporan (Hermes Bridge)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evaluate",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook Evaluate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "n8n-evaluate-nusametrics"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst input = $input.first().json;\nconst b = input.body || input;\n\nconst fs = b.factor_scores || {};\nconst factors = [\n  { key: 'INS', label: 'Sumber Daya', value: Number(fs.INS) },\n  { key: 'OV',  label: 'Nilai Organisasi', value: Number(fs.OV) },\n  { key: 'LDI', label: 'Kepemimpinan', value: Number(fs.LDI) },\n  { key: 'WEQ', label: 'Lingkungan Kerja', value: Number(fs.WEQ) },\n  { key: 'OPS', label: 'Stabilitas & Operasional', value: Number(fs.OPS) },\n  { key: 'ECT', label: 'Kinerja Eksternal', value: Number(fs.ECT) },\n];\n\nconst rawList = Array.isArray(b.recipients) ? b.recipients : [];\nconst recipients = rawList\n  .filter(e => typeof e === 'string' && e.indexOf('@') > 0)\n  .map(e => e.trim().toLowerCase());\nif (recipients.length === 0 && typeof b.email === 'string' && b.email.indexOf('@') > 0) {\n  recipients.push(b.email.trim().toLowerCase());\n}\n\nconst score = Number(b.score_on_5);\nconst valid = recipients.length > 0 && isFinite(score) && score > 0;\n\nconst factorLines = factors\n  .map(f => '- ' + f.label + ' (' + f.key + '): ' + (isNaN(f.value) ? '-' : f.value.toFixed(2)))\n  .join('\\n');\n\nconst prompt = 'Tugas: analisis hasil evaluasi kesehatan organisasi UMKM berikut, tulis dalam bahasa Indonesia baku.\\n'\n  + 'Balas HANYA dengan JSON valid tanpa blok kode, tanpa penjelasan, tanpa menulis proses berpikir.\\n'\n  + 'Struktur: {\"ringkasan\": \"...\", \"rekomendasi\": [\"...\", \"...\", \"...\"]}\\n'\n  + 'Isi \"ringkasan\" dengan 2 sampai 4 kalimat penilaian kondisi organisasi memakai angka skor yang diberikan.\\n'\n  + 'Isi \"rekomendasi\" dengan tepat 3 tindakan konkret yang bisa dijalankan pemilik UMKM.\\n'\n  + 'Semua isi harus kalimat asli berbahasa Indonesia, bukan salinan instruksi ini.\\n\\n'\n  + 'Data evaluasi:\\n'\n  + '- Nama UMKM: ' + (b.umkm_name || '-') + '\\n'\n  + '- Sektor: ' + (b.sektor || '-') + '\\n'\n  + '- Periode: ' + (b.period_name || '-') + '\\n'\n  + '- Skor kesehatan (skala 1-5): ' + (isFinite(score) ? score : '-') + '\\n'\n  + '- Kategori: ' + (b.health_category || '-') + '\\n'\n  + '- Jumlah responden: ' + (b.respondent_count || 1) + '\\n'\n  + '- Skor per faktor (skala 1-5):\\n' + factorLines;\n\nreturn [{\n  json: {\n    valid,\n    recipients,\n    umkm_name: b.umkm_name || 'Mitra UMKM',\n    sektor: b.sektor || '',\n    period_name: b.period_name || 'Evaluasi Terbaru',\n    score_on_5: isFinite(score) ? score : 0,\n    health_category: b.health_category || 'CUKUP',\n    respondent_count: b.respondent_count || 1,\n    factors,\n    prompt,\n  },\n}];\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Validasi & Hitung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $json.valid ? 'yes' : 'no' }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Data Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8788/ask",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { prompt: 'Kamu konsultan bisnis UMKM Indonesia. Jawab hanya dalam bahasa Indonesia dan hanya mengikuti format yang diminta, tanpa menjelaskan proses berpikir.\\n\\n' + $json.prompt } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "AI Rekomendasi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst data = $('Validasi & Hitung').first().json;\nconst input = $input.first().json;\nconst raw = ((input.choices && input.choices[0] && input.choices[0].message && input.choices[0].message.content)\n  || input.reply || '').trim();\n\nfunction stripNoise(text) {\n  let t = String(text || '');\n  t = t.replace(/[\\s\\S]*?<\\/think>/gi, ' ');\n  t = t.replace(/```[a-zA-Z]*\\n?/g, ' ');\n  t = t.replace(/\\*\\*/g, '');\n  t = t.replace(/^#+\\s*/gm, '');\n  const keep = [];\n  for (const line of t.split(/\\r?\\n/)) {\n    const l = line.trim();\n    if (!l) { keep.push(''); continue; }\n    if (/^(we need|we must|let me|let's|okay\\b|ok,|sure,|first,|so\\b|the user|the task|draft\\b|analy[sz]e|step \\d|i will|i need|to answer|here'?s|output:)/i.test(l)) continue;\n    keep.push(line);\n  }\n  return keep.join('\\n').trim();\n}\n\nconst cleaned = stripNoise(raw);\n\nfunction parseAI(text) {\n  const t = String(text || '');\n  let summary = '';\n  let recos = [];\n  const iStart = t.indexOf('{');\n  const iEnd = t.lastIndexOf('}');\n  if (iStart >= 0 && iEnd > iStart) {\n    try {\n      const obj = JSON.parse(t.slice(iStart, iEnd + 1));\n      summary = String(obj.ringkasan || obj.summary || '').trim();\n      const arr = obj.rekomendasi || obj.recommendations || obj.recommendation || [];\n      recos = (Array.isArray(arr) ? arr : [arr]).map(x => String(x || '').trim()).filter(Boolean);\n    } catch (e) { /* lanjut ke mode teks biasa */ }\n  }\n  if (!summary && recos.length === 0) {\n    const mSummary = t.match(/ringkasan\\s*:\\s*([\\s\\S]*?)(?:\\n\\s*rekomendasi\\s*:|$)/i);\n    if (mSummary) summary = mSummary[1].trim();\n    const mReco = t.match(/rekomendasi\\s*:\\s*([\\s\\S]*)$/i);\n    if (mReco) {\n      recos = mReco[1]\n        .split(/\\r?\\n/)\n        .map(s => s.replace(/^\\s*(?:\\d+[.)]|[-*•])\\s*/, '').trim())\n        .filter(Boolean)\n        .filter(s => !/^(rekomendasi|ringkasan)\\b/i.test(s));\n    }\n  }\n  return { summary, recos };\n}\n\nfunction isPlaceholder(text) {\n  const s = String(text || '');\n  if (/[<>]/.test(s)) return true;\n  return /\\b(one sentence|sentences|sentence|paragraph|paragraf|tindakan konkret|placeholder|contoh isi|max \\d|satu kalimat)\\b/i.test(s);\n}\n\nconst parsed = parseAI(cleaned);\nconst aiRecos = parsed.recos.filter(r => r.length >= 15 && !isPlaceholder(r));\nconst aiOk = parsed.summary.length >= 60 && !isPlaceholder(parsed.summary) && aiRecos.length >= 2;\n\nconst factorsSorted = (data.factors || []).filter(f => !isNaN(f.value)).slice().sort((a, b) => b.value - a.value);\nconst bestFactor = factorsSorted.length ? factorsSorted[0] : null;\nconst worstFactor = factorsSorted.length ? factorsSorted[factorsSorted.length - 1] : null;\n\nconst localSummary = 'Periode ' + data.period_name + ' mencatat skor kesehatan ' + Number(data.score_on_5).toFixed(2)\n  + ' dari 5 dengan kategori ' + data.health_category + '. '\n  + (bestFactor && worstFactor\n    ? 'Faktor terkuat ada pada ' + bestFactor.label + ' (' + bestFactor.value.toFixed(2) + '), sedangkan '\n      + worstFactor.label + ' (' + worstFactor.value.toFixed(2) + ') menjadi area yang paling perlu diperbaiki. '\n    : '')\n  + data.respondent_count + ' responden terlibat dalam penilaian periode ini.';\n\nconst localRecos = worstFactor\n  ? [\n    'Susun rencana perbaikan 30 hari untuk faktor ' + worstFactor.label + ' beserta penanggung jawab tiap langkah.',\n    'Bahas hasil evaluasi ini bersama tim dan tetapkan satu target terukur yang dipantau setiap bulan.',\n    'Ulangi evaluasi pada periode berikutnya untuk melihat apakah skor ' + worstFactor.label + ' sudah meningkat.'\n  ]\n  : [\n    'Bahas hasil evaluasi ini bersama tim untuk menyepakati prioritas perbaikan.',\n    'Tetapkan satu target terukur yang bisa dipantau setiap bulan.',\n    'Ulangi evaluasi periode berikutnya untuk memantau perkembangan.'\n  ];\n\nconst ringkasan = aiOk ? parsed.summary : localSummary;\nconst recos = aiOk && aiRecos.length ? aiRecos.slice(0, 3) : localRecos;\n\nconst esc = (s) => String(s == null ? '' : s)\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;');\nconst richtext = (s) => esc(s).replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');\n\nlet analysis = '';\nif (ringkasan) {\n  analysis += '<p style=\"margin:0 0 14px;\">' + richtext(ringkasan).split(/\\n+/).join('<br>') + '</p>';\n}\nif (recos.length) {\n  analysis += '<p style=\"margin:0 0 8px; font-size:13px; font-weight:700; color:#0f172a;\">3 Rekomendasi Prioritas</p>'\n    + '<ol style=\"margin:0; padding-left:20px; font-size:13.5px; line-height:1.8; color:#334155;\">'\n    + recos.slice(0, 3).map(r => '<li style=\"margin:0 0 6px;\">' + richtext(r) + '</li>').join('')\n    + '</ol>';\n}\n\nconst cat = String(data.health_category || '').toUpperCase();\nconst color = cat.indexOf('SANGAT') >= 0 ? '#10B981'\n  : cat.indexOf('PERLU') >= 0 ? '#B91C1C'\n  : cat.indexOf('CUKUP') >= 0 ? '#EF4444'\n  : '#F59E0B';\n\nconst rows = data.factors.map(f => {\n  const val = isNaN(f.value) ? 0 : f.value;\n  const pct = Math.max(0, Math.min(100, (val / 5) * 100));\n  return '<tr>'\n    + '<td style=\"padding:9px 0; font-size:13px; color:#334155; border-bottom:1px solid #eef2f7;\">' + f.label + ' <span style=\"color:#94a3b8; font-size:11px;\">(' + f.key + ')</span></td>'\n    + '<td style=\"padding:9px 0; text-align:right; font-size:13px; font-weight:700; color:#0f172a; border-bottom:1px solid #eef2f7; white-space:nowrap;\">' + val.toFixed(2) + '</td>'\n    + '<td style=\"padding:9px 0 9px 12px; width:38%; border-bottom:1px solid #eef2f7;\">'\n    + '<div style=\"height:7px; background:#eef2f7; border-radius:99px; overflow:hidden;\"><div style=\"height:7px; width:' + pct + '%; background:' + color + '; border-radius:99px;\"></div></div>'\n    + '</td>'\n    + '</tr>';\n}).join('');\n\nconst email_html = '<div style=\"background-color:#f4f5f7; padding:36px 16px; font-family:Segoe UI,Arial,sans-serif; color:#1e293b;\">'\n  + '<div style=\"max-width:620px; margin:0 auto; background:#ffffff; border-radius:20px; overflow:hidden; border:1px solid #e2e8f0;\">'\n  + '<div style=\"background:linear-gradient(135deg,#0051D5 0%,#2563EB 100%); padding:30px 34px;\">'\n  + '<span style=\"background:rgba(255,255,255,0.18); color:#fff; font-size:11px; font-weight:700; padding:5px 12px; border-radius:999px;\">NUSAMETRICS REPORT</span>'\n  + '<h1 style=\"color:#fff; font-size:22px; margin:12px 0 6px; font-weight:800;\">Hasil Evaluasi: ' + data.umkm_name + '</h1>'\n  + '<p style=\"color:#bfdbfe; font-size:13px; margin:0;\">Periode: ' + data.period_name + ' &bull; ' + data.respondent_count + ' responden</p>'\n  + '</div>'\n  + '<div style=\"padding:30px 34px; font-size:14.5px; line-height:1.75; color:#334155;\">'\n  + '<div style=\"background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:20px; margin:0 0 22px;\">'\n  + '<div style=\"display:flex; align-items:baseline; gap:10px;\">'\n  + '<div style=\"font-size:34px; font-weight:800; color:#0f172a; line-height:1;\">' + Number(data.score_on_5).toFixed(2) + '</div>'\n  + '<div style=\"font-size:13px; color:#64748b;\">/ 5.00</div>'\n  + '</div>'\n  + '<p style=\"margin:10px 0 0; font-size:13px;\">Kategori: <span style=\"font-weight:700; color:' + color + ';\">' + data.health_category + '</span></p>'\n  + '</div>'\n  + '<p style=\"margin:0 0 8px; font-size:13px; font-weight:700; color:#0f172a;\">Rincian Skor 6 Faktor</p>'\n  + '<table style=\"width:100%; border-collapse:collapse; margin:0 0 24px;\">' + rows + '</table>'\n  + '<p style=\"margin:0 0 10px; font-size:13px; font-weight:700; color:#0f172a;\">Analisis &amp; Rekomendasi</p>'\n  + '<div style=\"background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px 20px; font-size:13.5px; line-height:1.8; color:#334155;\">' + analysis + '</div>'\n  + '<div style=\"text-align:center; margin-top:26px;\">'\n  + '<a href=\"http://localhost/NexaUMKM/src/html/index.html\" style=\"display:inline-block; background:#0051D5; color:#fff; text-decoration:none; font-weight:600; font-size:14px; padding:13px 32px; border-radius:12px;\">Buka Dashboard NusaMetrics</a>'\n  + '</div>'\n  + '</div></div></div>';\n\nreturn [{\n  json: Object.assign({}, data, { ai_used: aiOk, ai_raw: raw, ai_summary: ringkasan, ai_recommendations: recos.slice(0, 3), email_html }),\n}];\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Susun Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipients.join(', ') }}",
+        "subject": "=Hasil Evaluasi NusaMetrics - {{ $json.period_name }} - {{ $json.umkm_name }}",
+        "emailType": "html",
+        "message": "={{ $json.email_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Kirim Email Laporan",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        -100
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Validasi & Hitung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi & Hitung": {
+      "main": [
+        [
+          {
+            "node": "Data Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Valid": {
+      "main": [
+        [
+          {
+            "node": "AI Rekomendasi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "AI Rekomendasi": {
+      "main": [
+        [
+          {
+            "node": "Susun Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Susun Email": {
+      "main": [
+        [
+          {
+            "node": "Kirim Email Laporan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -1,0 +1,102 @@
+{
+  "id": "nnryV1dVtUfNGXMD",
+  "name": "NusaMetrics - 1. Register (Hermes Bridge + Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "register",
+        "options": {
+          "responseData": {
+            "type": "firstEntryJson"
+          }
+        }
+      },
+      "id": "21b5058b-01f3-4fc9-97f0-4e57fbbaf200",
+      "name": "Webhook Register",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "register"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook Register').item.json.body.email }}",
+        "subject": "=Selamat Datang di NusaMetrics, {{ $('Webhook Register').item.json.body.umkm_name || 'Mitra UMKM' }}!",
+        "message": "={{ '<div style=\"background-color:#f4f5f7; padding:36px 16px; font-family:Segoe UI,Arial,sans-serif; color:#1e293b;\">' + '<div style=\"max-width:600px; margin:0 auto; background:#ffffff; border-radius:20px; overflow:hidden; border:1px solid #e2e8f0;\">' + '<div style=\"background:linear-gradient(135deg,#0051D5 0%,#2563EB 100%); padding:30px 34px;\">' + '<span style=\"background:rgba(255,255,255,0.18); color:#fff; font-size:11px; font-weight:700; padding:5px 12px; border-radius:999px;\">NUSAMETRICS</span>' + '<h1 style=\"color:#fff; font-size:22px; margin:12px 0 6px; font-weight:800;\">Selamat Datang di NusaMetrics!</h1>' + '<p style=\"color:#bfdbfe; font-size:13px; margin:0;\">Platform Kesehatan Organisasi UMKM Nusantara</p>' + '</div>' + '<div style=\"padding:30px 34px; font-size:14.5px; line-height:1.75; color:#334155;\">' + 'Halo ' + (($('Webhook Register').item.json.body.umkm_name) || 'Mitra UMKM') + ',<br><br>' + String((((($json.choices || [])[0] || {}).message || {}).content) || $json.reply || '' || 'Terima kasih sudah bergabung dengan NusaMetrics, platform kesehatan organisasi UMKM Nusantara. Silakan mulai evaluasi kesehatan organisasi di dashboard untuk mengetahui posisi UMKM Anda saat ini dan mendapat rekomendasi perbaikan berbasis data.').trim().replace(new RegExp(String.fromCharCode(92,42,92,42) + '([^' + String.fromCharCode(42) + ']+)' + String.fromCharCode(92,42,92,42), 'g'), '<strong>$1</strong>').split(String.fromCharCode(10)).join('<br>') + '<div style=\"text-align:center; margin-top:24px;\">' + '<a href=\"http://localhost/NexaUMKM/src/html/index.html\" style=\"display:inline-block; background:#0051D5; color:#fff; text-decoration:none; font-weight:600; font-size:14px; padding:13px 32px; border-radius:12px;\">Buka Dashboard NusaMetrics</a>' + '</div>' + '</div></div></div>' }}",
+        "options": {
+          "appendAttribution": false
+        },
+        "emailType": "html"
+      },
+      "id": "899fe320-8026-476e-a949-0152f12ad710",
+      "name": "Kirim Email Sambutan",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        112
+      ],
+      "webhookId": "5bc5144c-39c8-4319-a783-6206654e1594",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8788/ask",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { prompt: 'Kamu adalah asisten bisnis NusaMetrics. Buatkan isi email sambutan hangat dalam bahasa Indonesia (maksimal 3 paragraf singkat, tanpa subjek email) untuk pemilik UMKM bernama ' + ($('Webhook Register').item.json.body.umkm_name || 'Mitra UMKM') + ' di sektor ' + ($('Webhook Register').item.json.body.sektor || 'Umum') + '. Ajak mereka mulai mengisi evaluasi kesehatan usaha di dashboard NusaMetrics. Jangan tulis salam pembuka atau sapaan (Halo/Hai/Selamat pagi) dan jangan ulangi nama penerima, karena sapaan sudah ditulis oleh template email. Langsung mulai dari kalimat isi.' } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        272,
+        48
+      ],
+      "id": "ac8d1203-898c-4395-b269-647f928090f2",
+      "name": "Hermes Bridge AI",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook Register": {
+      "main": [
+        [
+          {
+            "node": "Hermes Bridge AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hermes Bridge AI": {
+      "main": [
+        [
+          {
+            "node": "Kirim Email Sambutan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

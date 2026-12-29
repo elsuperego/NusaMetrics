@@ -1,0 +1,184 @@
+{
+  "id": "C9cYYvsK5CswZeMW",
+  "name": "NusaMetrics - 4. Pengingat Bulanan (Hermes Bridge + Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 1,
+              "day": 1,
+              "hour": 8,
+              "minute": 0
+            }
+          ]
+        }
+      },
+      "id": "1",
+      "name": "Tiap Tanggal 1 Jam 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal/NexaUMKM/backend/api.php?action=reminder_periods",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "2",
+      "name": "Get Periode Terlambat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\nconst periods = (input.data && Array.isArray(input.data.periods)) ? input.data.periods : (Array.isArray(input.periods) ? input.periods : []);\nif (!periods.length) return [];\nreturn periods.filter(p => p.owner_email).map(p => ({\n  json: {\n    email: p.owner_email,\n    nama_umkm: p.umkm_name || 'UMKM Anda',\n    period_name: p.period_name || 'Evaluasi Bulanan',\n    period_started_at: p.started_at || '-',\n    days_since_started: p.days_since_started || '30+',\n    prompt: 'Buatkan pesan pengingat evaluasi bulanan yang hangat dan singkat (maksimal 2 paragraf, tanpa subjek, tanpa salam pembuka Halo/Hai) untuk pemilik UMKM ' + (p.umkm_name || 'UMKM Anda') + ' pada periode ' + (p.period_name || 'Evaluasi Bulanan') + ' yang sudah berjalan ' + (p.days_since_started || '30+') + ' hari dan belum selesai diisi. Ajak mengisi evaluasi di dashboard NusaMetrics.'\n  }\n}));"
+      },
+      "id": "3",
+      "name": "Pecah Per Periode",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8788/ask",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { prompt: $json.prompt } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "4",
+      "name": "Hermes Susun Pengingat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const p = $('Pecah Per Periode').item.json;\nconst aiReply = String($json.reply || '').trim();\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst bodyText = aiReply\n  ? esc(aiReply).replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>').split(/\\r?\\n/).join('<br>')\n  : 'Periode evaluasi <strong>' + esc(p.period_name) + '</strong> untuk UMKM <strong style=\"color:#0051D5\">' + esc(p.nama_umkm) + '</strong> sudah terbuka sejak <strong>' + esc(p.period_started_at) + '</strong> (<strong>' + esc(p.days_since_started) + ' hari lalu</strong>) dan belum menerima evaluasi. Segera isi evaluasi kesehatan organisasi agar dashboard tetap akurat dan UMKM Anda mendapat rekomendasi tepat waktu.';\nconst html =\n  '<div style=\"background:#FAF8FF; padding:40px 20px; font-family:Plus Jakarta Sans,Segoe UI,Arial,sans-serif; color:#131B2E;\">' +\n  '<div style=\"max-width:600px; margin:0 auto; background:#FFFFFF; border-radius:16px; overflow:hidden; border:1px solid #E2E8F0;\">' +\n  '<div style=\"background:linear-gradient(135deg,#0051D5 0%,#2563EB 100%); padding:32px 34px;\">' +\n  '<span style=\"background:rgba(255,255,255,0.18); color:#FFFFFF; font-size:10px; font-weight:700; padding:4px 10px; border-radius:999px; letter-spacing:0.5px; display:inline-block; margin-bottom:12px;\">NUSAMETRICS</span>' +\n  '<h1 style=\"color:#FFFFFF; font-size:24px; margin:0 0 6px; font-weight:800;\">Pengingat Evaluasi Bulanan</h1>' +\n  '<p style=\"color:#BFDBFE; font-size:13px; margin:0;\">Platform Kesehatan Organisasi UMKM Nusantara</p>' +\n  '</div>' +\n  '<div style=\"padding:32px 34px;\">' +\n  '<p style=\"font-size:15px; font-weight:600; margin:0 0 8px;\">Halo,</p>' +\n  '<p style=\"font-size:14.5px; line-height:1.7; margin:0 0 20px; color:#46464c;\">' + bodyText + '</p>' +\n  '<div style=\"background:#FEF3C7; border:1px solid #FDE68A; border-radius:12px; padding:16px 20px; margin:20px 0;\">' +\n  '<p style=\"margin:0 0 6px; font-size:11px; font-weight:800; color:#92400E; text-transform:uppercase;\">Detail Periode</p>' +\n  '<p style=\"margin:0; font-size:13px; color:#131B2E;\"><strong>Periode:</strong> ' + esc(p.period_name) + ' &bull; <strong>Mulai:</strong> ' + esc(p.period_started_at) + ' (' + esc(p.days_since_started) + ' hari)</p>' +\n  '</div>' +\n  '<div style=\"text-align:center; margin:28px 0;\">' +\n  '<a href=\"http://localhost/NexaUMKM/src/html/index.html\" style=\"display:inline-block; background:#0051D5; color:#FFFFFF; text-decoration:none; font-weight:700; font-size:14px; padding:14px 36px; border-radius:10px;\">Buka Dashboard &amp; Evaluasi</a>' +\n  '</div>' +\n  '</div>' +\n  '<div style=\"background:#FAF8FF; border-top:1px solid #E2E8F0; padding:18px 34px; text-align:center; font-size:11px; color:#64748B;\">&copy; 2026 NusaMetrics &middot; Ruang kerja digital UMKM</div>' +\n  '</div></div>';\nreturn { json: { email: p.email, nama_umkm: p.nama_umkm, period_name: p.period_name, evaluation_html: html } };"
+      },
+      "id": "5",
+      "name": "Generate Email HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ 'Pengingat: Evaluasi ' + $json.period_name + ' Belum Diisi - ' + $json.nama_umkm }}",
+        "emailType": "html",
+        "message": "={{ $json.evaluation_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6",
+      "name": "Kirim Email Pengingat",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Tiap Tanggal 1 Jam 08:00": {
+      "main": [
+        [
+          {
+            "node": "Get Periode Terlambat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Periode Terlambat": {
+      "main": [
+        [
+          {
+            "node": "Pecah Per Periode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pecah Per Periode": {
+      "main": [
+        [
+          {
+            "node": "Hermes Susun Pengingat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hermes Susun Pengingat": {
+      "main": [
+        [
+          {
+            "node": "Generate Email HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Email HTML": {
+      "main": [
+        [
+          {
+            "node": "Kirim Email Pengingat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
